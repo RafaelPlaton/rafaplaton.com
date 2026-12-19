@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers con static assets: sirve la carpeta site/ tal cual.
+  // Cambia "name" por el nombre de tu proyecto si quieres.
+  "name": "portafolio-rafael",
+  "compatibility_date": "2026-12-18",
+  "assets": {
+    "directory": "./site",
+    "not_found_handling": "404-page"
+  }
+}
