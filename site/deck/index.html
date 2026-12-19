@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deck — Rafael Gonzalez</title>
+  <link rel="canonical" href="https://rafaplaton.com/deck/">
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #0b0f14; color: #e8eef4; }
+    .slide { display: none; min-height: 100vh; padding: 4rem 8vw; box-sizing: border-box; }
+    .slide.active { display: flex; flex-direction: column; justify-content: center; }
+    h1 { font-size: clamp(2rem, 6vw, 4rem); line-height: 1.1; }
+    h2 { font-size: clamp(1.6rem, 4vw, 2.6rem); }
+    p, li { font-size: 1.25rem; color: #9db0c0; max-width: 50rem; }
+    .accent { color: #f6821f; }
+    .hint { position: fixed; bottom: 1rem; right: 1.5rem; color: #5b6f80; font-size: .9rem; }
+    a { color: #f6821f; }
+  </style>
+</head>
+<body>
+  <!-- Duplica un <section class="slide"> por cada lámina. Avanza con ← → o clic. -->
+  <section class="slide active">
+    <p class="accent">[COMPLETAR: nombre del proyecto / clase]</p>
+    <h1>[COMPLETAR: título del deck]</h1>
+    <p>Rafael Gonzalez · [COMPLETAR: fecha]</p>
+  </section>
+
+  <section class="slide">
+    <h2>El problema</h2>
+    <p>[COMPLETAR: qué problema resuelve, solo la parte pública.]</p>
+  </section>
+
+  <section class="slide">
+    <h2>Qué construí</h2>
+    <ul>
+      <li>[COMPLETAR: punto 1]</li>
+      <li>[COMPLETAR: punto 2]</li>
+      <li>[COMPLETAR: punto 3]</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>Aprendizajes y siguiente paso</h2>
+    <p>[COMPLETAR: qué aprendiste y qué sigue.]</p>
+    <p><a href="/">← Volver al portafolio</a></p>
+  </section>
+
+  <div class="hint">← → para avanzar</div>
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    let i = 0;
+    function show(n) {
+      i = Math.max(0, Math.min(slides.length - 1, n));
+      slides.forEach((s, j) => s.classList.toggle('active', j === i));
+    }
+    addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') show(i + 1);
+      if (e.key === 'ArrowLeft') show(i - 1);
+    });
+    addEventListener('click', () => show(i + 1));
+  </script>
+</body>
+</html>
