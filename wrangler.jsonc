@@ -1,7 +1,6 @@
 {
-  // Cloudflare Workers con static assets: sirve la carpeta site/ tal cual.
-  // Cambia "name" por el nombre de tu proyecto si quieres.
-  "name": "portafolio-rafael",
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "rafaplaton-com",
   "compatibility_date": "2026-12-18",
   "assets": {
     "directory": "./site",
