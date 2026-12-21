@@ -1,64 +1,923 @@
-<!doctype html>
-<html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rafael Gonzalez — Productos agénticos e IA aplicada</title>
-  <meta name="description" content="Portafolio de Rafael Gonzalez: productos agénticos, IA aplicada y análisis de datos. Proyectos, decks y aprendizajes en público.">
-  <link rel="canonical" href="https://rafaplaton.com/">
-  <link rel="stylesheet" href="/styles.css">
-</head>
-<body>
-  <header class="nav">
-    <a class="brand" href="/">Rafael Gonzalez</a>
-    <nav>
-      <a href="#proyectos">Proyectos</a>
-      <a href="/deck/">Deck</a>
-      <a href="#contacto">Contacto</a>
-    </nav>
-  </header>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rafael Platón — Terminal tmux salvia</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eef2e9;color:#3d4a3a;font-family:ui-monospace,Consolas,monospace;min-height:100vh;padding:24px;transition:.4s}
+body.light{background:#f7ecd7;color:#4a3517}.wrap{max-width:1280px;margin:auto;border:2px solid #9db29a;border-radius:14px;overflow:hidden;background:#fbfdf8}
+body.light .wrap{background:#fffaf0}.bar{display:flex;justify-content:space-between;background:#9db29a;color:#eef2e9;padding:9px 16px;font-weight:900;flex-wrap:wrap;gap:8px}
+button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:5px 12px;cursor:pointer;font-family:inherit}
+main{padding:34px}.panes{display:grid;grid-template-columns:1.15fr .85fr;gap:22px}.pane{border:1px solid #9db29a;border-radius:12px;padding:22px}
+.pane h2{margin:0 0 14px;color:#7fae8a;font-size:.9rem;letter-spacing:.16em}body.light .pane h2{color:#b5761a}
+h1{font-size:clamp(3.2rem,7.5vw,6.8rem);margin:.1em 0;color:#5d8a68}body.light h1{color:#8a5a12}
+.sub{font-size:1.4rem}.desc{color:#71816e;line-height:1.8}body.light .desc{color:#7a5c2e}
+#visual{white-space:pre;font-size:clamp(.72rem,1.35vw,1.05rem);line-height:1.45;color:#7fae8a;min-height:300px}
+#visualTitle{color:#5d8a68;font-weight:900;margin-bottom:12px}
+.secs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:22px}
+.sec{border:1px solid #9db29a;border-radius:12px;padding:16px;color:inherit;text-decoration:none;transition:.25s}
+.sec:hover,.sec.on{background:#7fae8a;color:#eef2e9;transform:translateY(-5px)}
+.sec span{font-weight:900}.sec strong{display:block;margin:9px 0}.sec small{line-height:1.5;opacity:.85}
+.status{margin-top:20px;border-top:1px dashed #9db29a;padding-top:14px;color:#71816e}
+@media(max-width:900px){.panes,.secs{grid-template-columns:1fr}}
 
-  <main>
-    <section class="hero">
-      <p class="kicker">IA Transformation · Productos agénticos</p>
-      <h1>Construyo agentes de IA y aprendo en público.</h1>
-      <p class="lead">
-        Vengo de Business Analytics en banca (dominio PyME) y hoy trabajo en
-        productos agénticos. Aquí junto lo que voy construyendo: proyectos,
-        presentaciones y notas de lo que aprendo en el camino.
-      </p>
-      <div class="actions">
-        <a class="button" href="/deck/">Ver el deck</a>
-        <a class="button ghost" href="#proyectos">Ver proyectos</a>
-      </div>
-    </section>
+body.dark{background:#111418;color:#e6e9ec}
+body.dark .wrap{background:#1a1e24;border-color:#3a424c}
+body.dark .bar{background:#262c34;color:#e6e9ec}
+body.dark .pane,body.dark .sec{border-color:#3a424c}
+body.dark .pane h2{color:#9fd0a8}
+body.dark h1{color:#f2f5f7}
+body.dark .desc,body.dark .status{color:#aab4be}
+body.dark #visual{color:#9fd0a8}
+body.dark #visualTitle{color:#d8f0de}
+body.dark .sec:hover,body.dark .sec.on{background:#9fd0a8;color:#111418}
 
-    <section id="proyectos">
-      <h2>Proyectos</h2>
-      <div class="grid">
-        <article class="card">
-          <h3>[COMPLETAR: nombre del proyecto]</h3>
-          <p>[COMPLETAR: qué problema resuelve, en una o dos líneas. Solo la parte pública.]</p>
-          <a href="/deck/">Deck del proyecto →</a>
-        </article>
-        <article class="card">
-          <h3>[COMPLETAR: siguiente proyecto]</h3>
-          <p>[COMPLETAR: descripción corta. Cada proyecto nuevo es una tarjeta más aquí.]</p>
-          <a href="#">[COMPLETAR: enlace] →</a>
-        </article>
-      </div>
-    </section>
-
-    <section id="contacto">
-      <h2>Contacto</h2>
-      <p>
-        [COMPLETAR: GitHub] · [COMPLETAR: LinkedIn] · [COMPLETAR: correo]
-      </p>
-    </section>
-  </main>
-
-  <footer>
-    <p>Hecho con HTML/CSS/JS y desplegado en Cloudflare desde GitHub.</p>
-  </footer>
-</body>
-</html>
+#visual{height:190px;min-height:190px;overflow:hidden;white-space:pre}
+#cmds{height:132px;overflow:hidden;white-space:pre-wrap;word-break:break-word}
+.pane{overflow:hidden}
+</style><style>
+/* Pantalla completa: aprovechar todo el espacio */
+html,body{height:100%}
+body{padding:14px!important}
+.wrap{max-width:none!important;width:100%;min-height:calc(100vh - 28px);display:flex;flex-direction:column}
+main{flex:1;display:flex;flex-direction:column;padding:28px clamp(20px,3vw,54px)!important}
+.panes{flex:1;grid-template-columns:1.05fr .95fr!important;gap:26px!important}
+.pane{display:flex;flex-direction:column;padding:26px!important}
+h1{font-size:clamp(44px,5.2vw,84px)!important;line-height:1.02}
+.lead,.sub{font-size:clamp(17px,1.45vw,23px)!important;line-height:1.55}
+#ondas{flex:1;min-height:340px;height:auto!important;width:100%}
+#cmds{min-height:132px!important;font-size:15px}
+.secs{gap:16px!important;margin-top:26px!important}
+.sec{padding:20px!important;min-height:118px}
+.sec h3{font-size:19px}.sec p{font-size:15px;line-height:1.5}
+@media(max-width:900px){.panes,.secs{grid-template-columns:1fr!important}#ondas{min-height:260px}}
+</style><meta name="description" content="Rafael Platón — IA agéntica, datos y automatizaciones desde Toluca, México. Aprendamos IA juntos."><link rel="canonical" href="https://rafaplaton.com/"></head><body><div class="wrap">
+<div class="bar"><span>[0] rafael@platón — tmux</span><span>Toluca, México</span><button onclick="document.body.classList.toggle('dark')">◐ Claro / Oscuro</button></div>
+<main><div class="panes">
+<section class="pane"><h2>▸ PANEL PRINCIPAL</h2><p>$ whoami</p><h1>Rafael Platón</h1>
+<p class="sub">La IA va a cambiar cómo vivimos y trabajamos. Aprendámoslo juntos, construyendo en el camino.</p>
+<p class="desc">Actuario que ha viajado por mundos distintos: del ámbito judicial a Recursos Humanos, de la analítica de datos PyME a Agentic Products. Hoy busco usar las herramientas tan poderosas que nos da la IA para innovar y mejorar este mundo, aprendiendo en el camino.</p></section>
+<section class="pane"><h2>▸ VISUALIZACIÓN</h2><div id="visualTitle">Pasa el cursor por un apartado…</div><canvas id="ondas" style="width:100%;height:220px;display:block"></canvas><div id="visual" style="display:none"></div><div id="cmds" style="border-top:1px dashed currentColor;margin-top:16px;padding-top:14px;white-space:pre-wrap;line-height:1.8;min-height:120px"></div></section>
+</div>
+<nav class="secs">
+<a class="sec" href="#" data-proximamente="1"><span>01</span><strong>Proyectos</strong><small>Misiones activas, niveles en el mapa y próximos desbloqueos.</small></a>
+<a class="sec" href="#" data-proximamente="1"><span>02</span><strong>Aprendamos IA juntos</strong><small>Como en todo buen RPG: entender las reglas del juego antes de enfrentar al jefe.</small></a>
+<a class="sec" href="#" data-proximamente="1"><span>03</span><strong>Presentaciones</strong><small>Presentaciones para compartir: lo que construyo, contado en diapositivas.</small></a>
+<a class="sec" href="#" data-proximamente="1"><span>04</span><strong>Trayectoria profesional</strong><small>De la estadística judicial a los productos agénticos: el recorrido completo.</small></a>
+<a class="sec" href="#" data-proximamente="1"><span>05</span><strong>Contacto</strong><small>¿Colaboramos? Automatizaciones, proyectos de IA e ideas bienvenidas.</small></a>
+</nav><p class="status" id="status">$ listo — selecciona un panel con el cursor</p></main></div>
+<script>
+const visuals=[
+['01 · MAPA DE MISIONES',`      /\\        /\\
+     /  \\______/  \\
+    /  ★        ●  \\
+   /______  /\\      \\
+  ●        \\/  \\___★
+        ruta activa →`],
+['02 · ÁRBOL DE HABILIDADES',`          [IA]
+         /    \\
+     [LLM]    [RAG]
+      /  \\      |
+ [Prompt][Embeddings]
+      \\      /
+     [Agentes]`],
+['03 · DIAPOSITIVAS',`  ┌────────────────┐
+  │  ▂▅▇  IA       │
+  │  ────────      │
+  │  ●───●───●     │
+  └────────────────┘
+     ▶  ▶  ▶  ▶`],
+['04 · LÍNEA DE TIEMPO',`2021 ──● Judicial
+        \\
+2022 ────● RRHH
+          \\
+2025 ──────● PyME
+            \\
+2026 ────────● IA`],
+['05 · CANAL ABIERTO',`   tú ──────╮
+              ● IA
+   yo ──────╯
+   [ colaborar ]
+   señal: ████████░░`]];
+const visual=document.getElementById('visual'),vt=document.getElementById('visualTitle'),status=document.getElementById('status');
+function show(i){vt.textContent=visuals[i][0];visual.textContent='';
+ let k=0;const txt=visuals[i][1];
+ (function type(){visual.textContent=txt.slice(0,++k);if(k<txt.length)setTimeout(type,7)})();
+ status.textContent='$ panel activo → '+visuals[i][0].toLowerCase();}
+show(0);
+document.querySelectorAll('.sec').forEach((s,i)=>s.addEventListener('mouseenter',()=>{
+ document.querySelectorAll('.sec').forEach(e=>e.classList.remove('on'));s.classList.add('on');show(i)}));
+</script><script>
+const commands=[
+['$ ls proyectos/','misiones_activas/  niveles_en_el_mapa/  proximos_desbloqueos/','$ agente.construir("proyecto")','▸ compilando misión… ✓'],
+['$ cat aprendamos-ia/README.md','Entender las reglas del juego antes de enfrentar al jefe.','$ skill.tree --mostrar','▸ LLM → prompting → embeddings → agentes'],
+['$ deck.mostrar({ tema: "IA" })','Presentaciones para compartir, en diapositivas.','$ ls presentaciones/','nl-to-sql/  bm25-vs-embeddings/'],
+['$ SELECT etapa, aprendizaje FROM camino;','judicial → RRHH → PyME → Agentic Products','$ git log --oneline trayectoria','2021 ● 2022 ● 2025 ● 2026 ●'],
+['$ colaborar --automatizaciones','¿Colaboramos? Ideas bienvenidas.','$ ping rafael','▸ canal abierto · respuesta en camino ✓']];
+const cmds=document.getElementById('cmds');
+const _show=show;
+show=function(i){_show(i);cmds.textContent='';let line=0;
+ (function next(){if(line>=commands[i].length)return;
+  const txt=commands[i][line++];let k=0;const div=document.createElement('div');cmds.appendChild(div);
+  (function type(){div.textContent=txt.slice(0,++k);
+   if(k<txt.length)setTimeout(type,txt.startsWith('$')?4:1);else setTimeout(next,30)})()})();};
+show(0);
+</script><script>
+const defaultVisual=['00 · BIENVENIDA',`        /\\
+       /  \\      IA
+      / /\\ \\   ───●
+     / ____ \\  ───●
+    /_/    \\_\\ ───●
+   aprendiendo en público`];
+const defaultCmds=['$ whoami','rafael_platon — actuario · datos · agentes de IA',
+'$ echo "Aprendamos IA juntos"','Aprendamos IA juntos',
+'$ ls','proyectos/  aprendamos-ia/  presentaciones/  trayectoria/  contacto/'];
+function showDefault(){
+ vt.textContent=defaultVisual[0];visual.textContent=defaultVisual[1];
+ cmds.innerHTML=defaultCmds.map(l=>'<div>'+l+'</div>').join('');
+ status.textContent='$ listo — pasa el cursor por un apartado para explorarlo';
+ document.querySelectorAll('.sec').forEach(e=>e.classList.remove('on'));
+}
+showDefault();
+document.querySelectorAll('.sec').forEach(s=>s.addEventListener('mouseleave',showDefault));
+</script><script>
+// v3: texto fijo (sin tecleo) + visualización dinámica por fotogramas
+let frameTimer=null,frameIdx=0;
+const dogOpen=`   /\\_/\\
+  ( o   o )   ¡guau!
+  (   ‿   )
+   \\_____/
+  aprendiendo IA contigo`;
+const dogClosed=`   /\\_/\\
+  ( -   - )   z z
+  (   ‿   )
+   \\_____/
+  aprendiendo IA contigo`;
+const frames=[
+[`      /\\        /\\
+     /  \\______/  \\
+    /  ★        ●  \\
+   /______  /\\      \\
+  ●        \\/  \\___★
+        ruta activa →`,
+`      /\\        /\\
+     /  \\______/  \\
+    /  ●        ★  \\
+   /______  /\\      \\
+  ★        \\/  \\___●
+        ruta activa →`],
+[`          [IA]
+         /    \\
+     [LLM]    [RAG]
+      /  \\      |
+ [Prompt][Embeddings]
+      \\      /
+     [Agentes]`,
+`          [IA] ✦
+         /    \\
+     [LLM]    [RAG] ✦
+      /  \\      |
+ [Prompt][Embeddings]
+      \\      /
+     [Agentes] ✦`],
+[`  ┌────────────────┐
+  │  ▂▅▇  IA       │
+  │  ────────      │
+  │  ●───○───○     │
+  └────────────────┘
+     ▶  ▷  ▷  ▷`,
+`  ┌────────────────┐
+  │  ▅▇▂  IA       │
+  │  ────────      │
+  │  ○───●───○     │
+  └────────────────┘
+     ▷  ▶  ▷  ▷`],
+[`2021 ──● Judicial
+        \\
+2022 ────● RRHH
+          \\
+2025 ──────● PyME
+            \\
+2026 ────────● IA`,
+`2021 ──○ Judicial
+        \\
+2022 ────○ RRHH
+          \\
+2025 ──────○ PyME
+            \\
+2026 ────────★ IA ✦`],
+[`   tú ──────╮
+              ● IA
+   yo ──────╯
+   [ colaborar ]
+   señal: ████████░░`,
+`   tú ──────╮
+              ★ IA
+   yo ──────╯
+   [ colaborar ]
+   señal: ██████████`]];
+function animate(list,ms){
+ clearInterval(frameTimer);frameIdx=0;visual.textContent=list[0];
+ frameTimer=setInterval(()=>{frameIdx=(frameIdx+1)%list.length;visual.textContent=list[frameIdx]},ms);
+}
+show=function(i){
+ vt.textContent=visuals[i][0];
+ cmds.innerHTML=commands[i].map(l=>'<div>'+l+'</div>').join('');
+ status.textContent='$ panel activo → '+visuals[i][0].toLowerCase();
+ animate(frames[i],900);
+};
+showDefault=function(){
+ vt.textContent='00 · BIENVENIDA';
+ cmds.innerHTML=defaultCmds.map(l=>'<div>'+l+'</div>').join('');
+ status.textContent='$ listo — pasa el cursor por un apartado para explorarlo';
+ document.querySelectorAll('.sec').forEach(e=>e.classList.remove('on'));
+ animate([dogOpen,dogOpen,dogOpen,dogClosed],650);
+};
+document.querySelectorAll('.sec').forEach((s,i)=>{
+ s.addEventListener('mouseenter',()=>{document.querySelectorAll('.sec').forEach(e=>e.classList.remove('on'));s.classList.add('on');show(i)});
+ s.addEventListener('mouseleave',showDefault);
+});
+showDefault();
+</script><script>
+// v4: perrito con orejas caídas, frases de IA, tecleo de longitud fija y visuales generales
+const phrases=['¡Guau! ¿Entrenamos un modelo?','¡Guau! Ese prompt quedó fino.','¡Guau! Los agentes ya usan herramientas.','¡Guau! Embeddings: palabras con mapa.','¡Guau! RAG: memoria para el LLM.'];
+function dog(eyes,phrase){return `  __        __
+ /  \\______/  \\    ${phrase}
+|   ${eyes}    ${eyes}   |
+ \\    ___    /
+  \\  (___)  /   ← hocico
+   \\_______/
+    | |   | |`}
+const frames4=[
+[`  ● Automatizaciones
+   ╲
+    ● Agentes ──● Web
+   ╱
+  ● Ideas        ★`,
+`  ★ Automatizaciones
+   ╲
+    ● Agentes ──● Web
+   ╱
+  ● Ideas        ●`],
+[`          [IA AGÉNTICA]
+         /      |      \\
+     [LLM]  [Herramientas] [Memoria]
+      |          |           |
+   [Prompt]   [RAG]     [Evaluación]
+                     [Guardrails]`,
+`          [IA AGÉNTICA] ✦
+         /      |      \\
+     [LLM]  [Herramientas] [Memoria] ✦
+      |          |           |
+   [Prompt]   [RAG]     [Evaluación]
+                     [Guardrails] ✦`],
+frames[2],
+[`2021 ──● Judicial
+        \\
+2022 ────● RRHH
+          \\
+2025 ──────● PyME
+            \\
+2026 ────────★ Agentic Products`,
+`2021 ──○ Judicial
+        \\
+2022 ────○ RRHH
+          \\
+2025 ──────○ PyME
+            \\
+2026 ────────★ Agentic Products ✦`],
+[` ┌─────┐        ┌─────┐
+ │ ▸_  │ ────── │  _◂ │
+ └─────┘   💡   └─────┘
+    tú    idea     yo
+   enlazando computadoras…`,
+` ┌─────┐        ┌─────┐
+ │ ▸_  │ ══════ │  _◂ │
+ └─────┘   ✦💡✦  └─────┘
+    tú    idea     yo
+   ¡idea formada!`]];
+let typeTimer=null,typeToken=0;
+function typeFixed(lines){
+ const token=++typeToken;clearInterval(typeTimer);
+ cmds.innerHTML=lines.map(()=>'<div>&nbsp;</div>').join('');
+ const divs=cmds.children;let li=0;
+ function nextLine(){
+  if(token!==typeToken||li>=lines.length)return;
+  const txt=lines[li];let k=0;
+  typeTimer=setInterval(()=>{
+   if(token!==typeToken){clearInterval(typeTimer);return}
+   k+=3;divs[li].textContent=txt.slice(0,k);
+   if(k>=txt.length){clearInterval(typeTimer);li++;setTimeout(nextLine,25)}
+  },txt.startsWith('$')?4:1);
+ }
+ nextLine();
+}
+show=function(i){
+ vt.textContent=visuals[i][0];
+ status.textContent='$ panel activo → '+visuals[i][0].toLowerCase();
+ animate(frames4[i],900);
+ typeFixed(commands[i]);
+};
+showDefault=function(){
+ vt.textContent='00 · BIENVENIDA';
+ status.textContent='$ listo — pasa el cursor por un apartado para explorarlo';
+ document.querySelectorAll('.sec').forEach(e=>e.classList.remove('on'));
+ let p=0;clearInterval(frameTimer);
+ const render=()=>{visual.textContent=dog(p%4===3?'–':'●',phrases[Math.floor(p/4)%phrases.length]);p++};
+ render();frameTimer=setInterval(render,700);
+ typeFixed(defaultCmds);
+};
+document.querySelectorAll('.sec').forEach((s,i)=>{
+ s.addEventListener('mouseenter',()=>{document.querySelectorAll('.sec').forEach(e=>e.classList.remove('on'));s.classList.add('on');show(i)});
+ s.addEventListener('mouseleave',showDefault);
+});
+showDefault();
+</script><script>
+// v5: gatito completo, mapa enlazado, ramas vivas y contacto con gatito
+const catPhrases=['¡Miau! ¿Entrenamos un modelo?','¡Miau! Ese prompt quedó fino.','¡Miau! Los agentes ya usan herramientas.','¡Miau! Embeddings: palabras con mapa.','¡Miau! RAG: memoria para el LLM.'];
+function cat(eyes,phrase,tail){return `  /\\_/\\      ${phrase}
+ ( ${eyes}   ${eyes} )
+ (   ω   )
+  \\_____/  ${tail}
+ /|     |\\
+(_|_____|_)
+  patitas listas`}
+const contactPhrases=['¡Miau! ¿Colaboramos en un proyecto?','¡Miau! Escríbele a Rafael, responde.','¡Miau! Automatizaciones bienvenidas.','¡Miau! ¿Trabajamos juntos con IA?','¡Miau! Tu idea + IA = trato.'];
+function mapFrame(active){
+ const pts=['Automatizaciones','Agentes','Web','Ideas'];
+ const mark=i=>i===active?'★':'●';
+ return `  ${mark(0)} ${pts[0]}
+   \\________
+             \\
+  ${mark(3)} ${pts[3]} ─── ${mark(1)} ${pts[1]} ─── ${mark(2)} ${pts[2]}
+        mapa enlazado`;
+}
+function treeFrame(active){
+ const nodes=['LLM','Herramientas','Memoria','Prompt','RAG','Evaluación','Guardrails'];
+ const m=i=>i===active?'★':'●';
+ return `          [IA AGÉNTICA]
+         /      |      \\
+     ${m(0)} ${nodes[0]}  ${m(1)} ${nodes[1]}  ${m(2)} ${nodes[2]}
+      |          |           |
+   ${m(3)} ${nodes[3]}   ${m(4)} ${nodes[4]}     ${m(5)} ${nodes[5]}
+                     ${m(6)} ${nodes[6]}`;
+}
+function pathFrame(active){
+ const stages=['Judicial','RRHH','PyME','Agentic Products'],years=['2021','2022','2025','2026'];
+ const m=i=>i<active?'●':(i===active?(i===3?'★':'◉'):'○');
+ return stages.map((s,i)=>`${years[i]} ${'─'.repeat(i*2)}${m(i)} ${s}`).join('\n        \\ \n'.replace(' \\ \n','\\\n'));
+}
+show=function(i){
+ vt.textContent=visuals[i][0];
+ status.textContent='$ panel activo → '+visuals[i][0].toLowerCase();
+ clearInterval(frameTimer);let step=0;
+ const render=()=>{
+  if(i===0)visual.textContent=mapFrame(step%4);
+  else if(i===1)visual.textContent=treeFrame(step%7);
+  else if(i===2)visual.textContent=frames[2][step%2];
+  else if(i===3)visual.textContent=pathFrame(step%5);
+  else visual.textContent=cat(step%4===3?'–':'●',contactPhrases[Math.floor(step/4)%contactPhrases.length],step%2?'~ cola feliz':'');
+  step++;
+ };
+ render();frameTimer=setInterval(render,i===4?700:650);
+ typeFixed(commands[i]);
+};
+showDefault=function(){
+ vt.textContent='00 · BIENVENIDA';
+ status.textContent='$ listo — pasa el cursor por un apartado para explorarlo';
+ document.querySelectorAll('.sec').forEach(e=>e.classList.remove('on'));
+ clearInterval(frameTimer);let p=0;
+ const render=()=>{visual.textContent=cat(p%4===3?'–':'●',catPhrases[Math.floor(p/4)%catPhrases.length],p%2?'~':'');p++};
+ render();frameTimer=setInterval(render,700);
+ typeFixed(defaultCmds);
+};
+document.querySelectorAll('.sec').forEach((s,i)=>{
+ s.addEventListener('mouseenter',()=>{document.querySelectorAll('.sec').forEach(e=>e.classList.remove('on'));s.classList.add('on');show(i)});
+ s.addEventListener('mouseleave',showDefault);
+});
+showDefault();
+</script><script>
+// Otra visualización: ondas y contornos vivos, sin iconos
+const oc=document.getElementById('ondas'),ox=oc.getContext('2d');
+let mode='galaxy';
+const modes=['map','tree','screen','path','orbs'];
+function waveY(kind,x,time,row){
+ const t=time/900;
+ if(kind==='galaxy')return Math.sin(x*7+t+row*.7)*.16*Math.sin(x*Math.PI);
+ if(kind==='map')return Math.sin(x*11+t*1.4+row)*.1+Math.sin(x*23-t)*.045;
+ if(kind==='tree')return Math.sin(x*5+t+row*.45)*.2*(1-x*.35);
+ if(kind==='screen')return Math.sign(Math.sin(x*18+t+row))*.07+Math.sin(x*4+t)*.05;
+ if(kind==='path')return (x-.5)*-.55+Math.sin(x*9+t+row*.5)*.07;
+ return Math.sin(x*8-t+row*.6)*.17*Math.exp(-Math.pow(x-.5,2)*4);
+}
+(function drawOndas(time){
+ oc.width=oc.clientWidth*2;oc.height=oc.clientHeight*2;ox.setTransform(2,0,0,2,0,0);
+ const w=oc.clientWidth,h=220;ox.clearRect(0,0,w,h);
+ const dark=document.body.classList.contains('dark');
+ for(let row=0;row<15;row++){
+  ox.strokeStyle=row%5===0?'#d9a37e':(dark?'rgba(159,208,168,.75)':'rgba(93,138,104,.75)');
+  ox.lineWidth=row%5===0?2.2:1.4;ox.beginPath();
+  for(let px=0;px<=w;px+=5){const x=px/w;
+   const y=h*(.14+row*.052)+waveY(mode,x,time,row)*h*.55;
+   px?ox.lineTo(px,y):ox.moveTo(px,y)}
+  ox.stroke();
+ }
+ requestAnimationFrame(drawOndas);
+})(0);
+show=function(i){vt.textContent=visuals[i][0];
+ status.textContent='$ panel activo → '+visuals[i][0].toLowerCase();
+ mode=modes[i];typeFixed(commands[i])};
+showDefault=function(){vt.textContent='00 · ONDAS';
+ status.textContent='$ listo — pasa el cursor por un apartado para explorarlo';
+ document.querySelectorAll('.sec').forEach(e=>e.classList.remove('on'));
+ mode='galaxy';typeFixed(defaultCmds)};
+document.querySelectorAll('.sec').forEach((s,i)=>{
+ s.addEventListener('mouseenter',()=>{document.querySelectorAll('.sec').forEach(e=>e.classList.remove('on'));s.classList.add('on');show(i)});
+ s.addEventListener('mouseleave',showDefault)});
+showDefault();
+</script><script>
+// Estadística viva: formas estadísticas animadas por apartado
+let statMode='normal';
+const statModes=['scatter','tree','bars','series','venn'];
+function axes(w,h,dark){ox.strokeStyle=dark?'#3a424c':'#c9d4c5';ox.lineWidth=1.4;
+ ox.beginPath();ox.moveTo(46,18);ox.lineTo(46,h-34);ox.lineTo(w-24,h-34);ox.stroke()}
+function label(txt,x,y,dark){ox.fillStyle=dark?'#aab4be':'#71816e';ox.font='13px ui-monospace,monospace';ox.fillText(txt,x,y)}
+(function drawStats(time){
+ oc.width=oc.clientWidth*2;oc.height=oc.clientHeight*2;ox.setTransform(2,0,0,2,0,0);
+ const w=oc.clientWidth,h=220;ox.clearRect(0,0,w,h);
+ const dark=document.body.classList.contains('dark');
+ const green=dark?'#9fd0a8':'#5d8a68',sand='#d9a37e',t=time/1000;
+ axes(w,h,dark);
+ if(statMode==='normal'){
+  ox.strokeStyle=green;ox.lineWidth=3;ox.beginPath();
+  for(let px=46;px<w-24;px+=4){const x=(px-46)/(w-70),mu=.5+.05*Math.sin(t*.7);
+   const y=h-34-Math.exp(-Math.pow(x-mu,2)/.018)*(h-70);
+   px===46?ox.moveTo(px,y):ox.lineTo(px,y)}
+  ox.stroke();label('distribución normal · μ, σ',56,32,dark);
+  for(let i=0;i<70;i++){const x=.5+Math.sin(i*37.7)*.22,y=h-40-Math.exp(-Math.pow(x-.5,2)/.018)*(h-90)*((i*53)%10/10);
+   ox.fillStyle=sand;ox.beginPath();ox.arc(46+x*(w-70),y,2.4,0,7);ox.fill()}
+ }
+ else if(statMode==='scatter'){
+  for(let i=0;i<90;i++){const x=(i*47%100)/100,y=.18+x*.62+Math.sin(i*91+t*2)*.055;
+   ox.fillStyle=i%9===0?sand:green;ox.beginPath();ox.arc(46+x*(w-80),h-34-y*(h-70),3,0,7);ox.fill()}
+  ox.strokeStyle=sand;ox.lineWidth=3;ox.beginPath();
+  ox.moveTo(56,h-34-.18*(h-70));ox.lineTo(w-34,h-34-.8*(h-70));ox.stroke();
+  label('dispersión + regresión',56,32,dark);
+ }
+ else if(statMode==='tree'){
+  const nodes=[[.5,.16],[.28,.42],[.72,.42],[.16,.72],[.4,.72],[.6,.72],[.84,.72]];
+  ox.strokeStyle=green;ox.lineWidth=2.4;
+  [[0,1],[0,2],[1,3],[1,4],[2,5],[2,6]].forEach(([a,b])=>{ox.beginPath();
+   ox.moveTo(nodes[a][0]*w,nodes[a][1]*h);ox.lineTo(nodes[b][0]*w,nodes[b][1]*h);ox.stroke()});
+  nodes.forEach((n,i)=>{const pulse=1+.18*Math.sin(t*3-i);
+   ox.fillStyle=i===Math.floor(t*1.4)%7?sand:green;
+   ox.beginPath();ox.arc(n[0]*w,n[1]*h,11*pulse,0,7);ox.fill()});
+  label('árbol de decisión',56,32,dark);
+ }
+ else if(statMode==='bars'){
+  for(let i=0;i<9;i++){const bh=(.25+.55*Math.abs(Math.sin(i*1.7+t*.8)))*(h-80);
+   ox.fillStyle=i%3===0?sand:green;
+   ox.fillRect(66+i*((w-110)/9),h-34-bh,(w-110)/13,bh)}
+  label('histograma en vivo',56,32,dark);
+ }
+ else if(statMode==='series'){
+  ox.strokeStyle=green;ox.lineWidth=3;ox.beginPath();
+  for(let px=46;px<w-24;px+=4){const x=(px-46)/(w-70);
+   const y=h-34-(.18+x*.58+Math.sin(x*16-t*2)*.07)*(h-80);
+   px===46?ox.moveTo(px,y):ox.lineTo(px,y)}
+  ox.stroke();
+  const u=(t*.14)%1;ox.fillStyle=sand;ox.beginPath();
+  ox.arc(46+u*(w-70),h-34-(.18+u*.58+Math.sin(u*16-t*2)*.07)*(h-80),6,0,7);ox.fill();
+  label('serie de tiempo → Agentic Products ★',56,32,dark);
+ }
+ else{
+  const dx=54+Math.sin(t*1.6)*22;
+  [[w/2-dx,green],[w/2+dx,sand]].forEach(([cx2,col])=>{
+   ox.strokeStyle=col;ox.lineWidth=3;ox.beginPath();ox.arc(cx2,h/2+8,62,0,7);ox.stroke();
+   ox.fillStyle=col+'33';ox.fill()});
+  label('intersección: tu idea ∩ IA',56,32,dark);
+ }
+ requestAnimationFrame(drawStats);
+})(0);
+show=function(i){vt.textContent=visuals[i][0];
+ status.textContent='$ panel activo → '+visuals[i][0].toLowerCase();
+ statMode=statModes[i];typeFixed(commands[i])};
+showDefault=function(){vt.textContent='00 · ESTADÍSTICA VIVA';
+ status.textContent='$ listo — pasa el cursor por un apartado para explorarlo';
+ document.querySelectorAll('.sec').forEach(e=>e.classList.remove('on'));
+ statMode='normal';typeFixed(defaultCmds)};
+document.querySelectorAll('.sec').forEach((s,i)=>{
+ s.addEventListener('mouseenter',()=>{document.querySelectorAll('.sec').forEach(e=>e.classList.remove('on'));s.classList.add('on');show(i)});
+ s.addEventListener('mouseleave',showDefault)});
+showDefault();
+</script><script>
+// Estadística + IA agéntica; visual principal rota cada 5 segundos
+const mainModes=['normal','neural','agentloop','embeddings','tokens'];
+let mainIdx=0,mainTimer=null,inMain=true;
+const mainTitles=['00 · DISTRIBUCIÓN NORMAL','00 · RED NEURONAL','00 · LOOP DEL AGENTE','00 · ESPACIO DE EMBEDDINGS','00 · TOKENS EN VIVO'];
+function rotateMain(){
+ if(!inMain)return;
+ statMode=mainModes[mainIdx];vt.textContent=mainTitles[mainIdx];
+ mainIdx=(mainIdx+1)%mainModes.length;
+}
+showDefault=function(){
+ inMain=true;mainIdx=0;rotateMain();
+ status.textContent='$ listo — la visualización cambia cada 5 segundos';
+ document.querySelectorAll('.sec').forEach(e=>e.classList.remove('on'));
+ clearInterval(mainTimer);mainTimer=setInterval(rotateMain,5000);
+ typeFixed(defaultCmds);
+};
+show=function(i){inMain=false;clearInterval(mainTimer);
+ vt.textContent=visuals[i][0];
+ status.textContent='$ panel activo → '+visuals[i][0].toLowerCase();
+ statMode=statModes[i];typeFixed(commands[i])};
+document.querySelectorAll('.sec').forEach((s,i)=>{
+ s.addEventListener('mouseenter',()=>{document.querySelectorAll('.sec').forEach(e=>e.classList.remove('on'));s.classList.add('on');show(i)});
+ s.addEventListener('mouseleave',showDefault)});
+// dibujos agénticos extra dentro del mismo canvas
+(function drawAgentic(time){
+ if(['neural','agentloop','embeddings','tokens'].includes(statMode)){
+  oc.width=oc.clientWidth*2;oc.height=oc.clientHeight*2;ox.setTransform(2,0,0,2,0,0);
+  const w=oc.clientWidth,h=220;ox.clearRect(0,0,w,h);
+  const dark=document.body.classList.contains('dark');
+  const green=dark?'#9fd0a8':'#5d8a68',sand='#d9a37e',t=time/1000;
+  if(statMode==='neural'){
+   const layers=[3,5,5,2],pts=[];
+   layers.forEach((n,li)=>{for(let j=0;j<n;j++)pts.push([li,.16+li*.23,.5+(j-(n-1)/2)*.16])});
+   ox.strokeStyle=dark?'rgba(159,208,168,.35)':'rgba(93,138,104,.35)';
+   pts.forEach(a=>pts.forEach(b=>{if(b[0]===a[0]+1){ox.beginPath();ox.moveTo(a[1]*w,a[2]*h);ox.lineTo(b[1]*w,b[2]*h);ox.stroke()}}));
+   pts.forEach((p,i)=>{ox.fillStyle=i%7===0?sand:green;ox.beginPath();
+    ox.arc(p[1]*w,p[2]*h,7+2*Math.sin(t*3+i),0,7);ox.fill()});
+   label('red neuronal · capas ocultas',56,32,dark);
+  }else if(statMode==='agentloop'){
+   const steps=['Percibir','Razonar','Usar herramienta','Observar','Responder'];
+   steps.forEach((s,i)=>{const a=-Math.PI/2+i/5*Math.PI*2+t*.35;
+    const x=w/2+Math.cos(a)*150,y=h/2+Math.sin(a)*72;
+    ox.fillStyle=i===Math.floor(t*1.2)%5?sand:green;ox.beginPath();ox.arc(x,y,13,0,7);ox.fill();
+    ox.fillStyle=dark?'#e6e9ec':'#3d4a3a';ox.font='12px ui-monospace,monospace';ox.textAlign='center';ox.fillText(s,x,y+30)});
+   ox.strokeStyle=green;ox.setLineDash([6,7]);ox.beginPath();ox.ellipse(w/2,h/2,150,72,0,0,7);ox.stroke();ox.setLineDash([]);
+   ox.textAlign='left';label('loop del agente · ReAct',56,32,dark);
+  }else if(statMode==='embeddings'){
+   const words=['gato','perro','SQL','datos','agente','prompt','banco','PyME'];
+   words.forEach((word,i)=>{const x=.14+((i*37)%72)/100,y=.2+((i*53)%62)/100;
+    ox.fillStyle=i%3===0?sand:green;ox.beginPath();ox.arc(x*w,y*h+Math.sin(t*2+i)*4,5,0,7);ox.fill();
+    ox.fillStyle=dark?'#aab4be':'#71816e';ox.font='13px ui-monospace,monospace';ox.fillText(word,x*w+10,y*h+4)});
+   label('embeddings · cercanía semántica',56,32,dark);
+  }else{
+   const toks=['La','IA','aprende','con','datos','y','agentes','que','razonan','✓'];
+   toks.forEach((tok,i)=>{const x=56+((i*83+t*55)%(w-130)),y=70+(i%3)*52;
+    ox.fillStyle=i%4===0?sand:green;ox.globalAlpha=.9;
+    ox.beginPath();ox.roundRect(x,y,64,34,9);ox.fill();ox.globalAlpha=1;
+    ox.fillStyle='#fff';ox.font='bold 17px ui-monospace,monospace';ox.textAlign='center';ox.fillText(tok,x+32,y+22)});
+   ox.textAlign='left';label('tokens generándose en vivo',56,32,dark);
+  }
+ }
+ requestAnimationFrame(drawAgentic);
+})(0);
+showDefault();
+</script><script>
+// Nube 3D pesada: 3200 puntos rotando que se transforman entre formas estadísticas y agénticas
+let cloudMode='normal';const cloudModes=['scatter','tree','bars','series','venn'];
+const cloudMain=['normal','neural','agentloop','embeddings','tokens'];
+let cloudIdx=0,cloudTimer=null,cloudMainOn=true;
+const NP=3200;let cloud=Array.from({length:NP},()=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()*2-1,
+ tx:0,ty:0,tz:0,ph:Math.random()*7}));
+function cloudShape(kind){
+ const R=Math.random,pts=[];
+ for(let i=0;i<NP;i++){
+  if(kind==='normal'){const x=(R()*2-1)*1.25,y=-Math.exp(-x*x*2.2)*1.15+.55,z=(R()-.5)*.35;pts.push([x,y,z])}
+  else if(kind==='neural'){const layer=i%4,x=-1.05+layer*.7,y=((i*37)%100/100-.5)*1.25,z=(R()-.5)*.3;pts.push([x,y,z])}
+  else if(kind==='agentloop'){const a=R()*Math.PI*2;pts.push([Math.cos(a)*1.05,Math.sin(a)*.72,(R()-.5)*.3])}
+  else if(kind==='embeddings'){const c=i%5,cx=[-.8,-.35,.15,.65,.9][c],cy=[-.45,.35,-.1,.45,-.5][c];
+   pts.push([cx+(R()-.5)*.42,cy+(R()-.5)*.42,(R()-.5)*.5])}
+  else if(kind==='tokens'){const col=i%10,row=Math.floor(i/10)%4;
+   pts.push([-1.1+col*.24,-.55+row*.36,(R()-.5)*.18])}
+  else if(kind==='scatter'){const x=R()*2-1;pts.push([x,-(x*.55+(R()-.5)*.42), (R()-.5)*.4])}
+  else if(kind==='tree'){const lvl=i%4,x=(R()*2-1)*(0.25+lvl*.32),y=-.75+lvl*.48;pts.push([x,y,(R()-.5)*.3])}
+  else if(kind==='bars'){const col=i%9,x=-1.05+col*.26,h=.35+((col*37)%60)/70;
+   pts.push([x,.75-R()*h*1.5,(R()-.5)*.28])}
+  else if(kind==='series'){const x=R()*2-1;pts.push([x,-(x*.55+Math.sin(x*7)*.14),(R()-.5)*.3])}
+  else{const c=i%2?-.42:.42,a=R()*7,r=Math.sqrt(R())*.62;
+   pts.push([c+Math.cos(a)*r,Math.sin(a)*r*.8,(R()-.5)*.35])}
+ }
+ cloud.forEach((p,i)=>{p.tx=pts[i][0];p.ty=pts[i][1];p.tz=pts[i][2]});
+}
+(function drawCloud(time){
+ oc.width=oc.clientWidth*2;oc.height=oc.clientHeight*2;ox.setTransform(2,0,0,2,0,0);
+ const w=oc.clientWidth,h=oc.clientHeight,dark=document.body.classList.contains('dark'),tt=time/1000;
+ oc.style.height='260px';
+ const grad=ox.createRadialGradient(w/2,h/2,20,w/2,h/2,w*.7);
+ grad.addColorStop(0,dark?'#1d2b22':'#e9f3e4');grad.addColorStop(1,dark?'#12171d':'#f7f3e8');
+ ox.fillStyle=grad;ox.fillRect(0,0,w,h);
+ const rot=tt*.32,cos=Math.cos(rot),sin=Math.sin(rot);
+ const sorted=[...cloud].sort((a,b)=>(a.x*sin+a.z*cos)-(b.x*sin+b.z*cos));
+ sorted.forEach((p,i)=>{
+  p.x+=(p.tx-p.x)*.045;p.y+=(p.ty-p.y)*.045;p.z+=(p.tz-p.z)*.045;
+  const rx=p.x*cos-p.z*sin,rz=p.x*sin+p.z*cos;
+  const scale=1/(1.9+rz*.42),sx=w/2+rx*w*.34*scale*1.55,sy=h/2+p.y*h*.42*scale*1.55+Math.sin(tt*2+p.ph)*2;
+  ox.fillStyle=i%23===0?'#d9a37e':(dark?'rgba(159,208,168,.9)':'rgba(93,138,104,.88)');
+  ox.beginPath();ox.arc(sx,sy,Math.max(.8,2.5*scale),0,7);ox.fill();
+ });
+ ox.fillStyle=dark?'#aab4be':'#71816e';ox.font='13px ui-monospace,monospace';
+ ox.fillText('nube 3D · '+cloudMode+' · 3,200 puntos',18,28);
+ requestAnimationFrame(drawCloud);
+})(0);
+function rotateCloud(){if(!cloudMainOn)return;
+ cloudMode=cloudMain[cloudIdx];vt.textContent=mainTitles[cloudIdx];
+ cloudShape(cloudMode);cloudIdx=(cloudIdx+1)%cloudMain.length}
+showDefault=function(){cloudMainOn=true;cloudIdx=0;rotateCloud();
+ status.textContent='$ listo — la nube cambia de forma cada 5 segundos';
+ document.querySelectorAll('.sec').forEach(e=>e.classList.remove('on'));
+ clearInterval(cloudTimer);cloudTimer=setInterval(rotateCloud,5000);
+ typeFixed(defaultCmds)};
+show=function(i){cloudMainOn=false;clearInterval(cloudTimer);
+ vt.textContent=visuals[i][0];
+ status.textContent='$ panel activo → '+visuals[i][0].toLowerCase();
+ cloudMode=cloudModes[i];cloudShape(cloudMode);typeFixed(commands[i])};
+document.querySelectorAll('.sec').forEach((s,i)=>{
+ s.addEventListener('mouseenter',()=>{document.querySelectorAll('.sec').forEach(e=>e.classList.remove('on'));s.classList.add('on');show(i)});
+ s.addEventListener('mouseleave',showDefault)});
+showDefault();
+</script><script>
+// Nube v3: una sola visualización, formas definidas por los propios puntos
+cloudShape=function(kind){
+ const R=Math.random,pts=[];
+ const jitter=s=>(R()-.5)*s;
+ for(let i=0;i<NP;i++){
+  if(kind==='normal'){
+   const x=(R()*2-1)*1.3,top=-Math.exp(-x*x*2.1)*1.2+.62;
+   pts.push([x,top+R()*(0.72-top),jitter(.22)]);
+  }else if(kind==='neural'){
+   const layers=[3,5,5,2],nodes=[];
+   layers.forEach((n,li)=>{for(let j=0;j<n;j++)nodes.push([li,-1.05+li*.7,(j-(n-1)/2)*.34])});
+   if(i%5<3){const n=nodes[i%nodes.length];
+    pts.push([n[1]+jitter(.13),n[2]+jitter(.13),jitter(.16)])}
+   else{const a=nodes[Math.floor(R()*8)],b=nodes[3+Math.floor(R()*10)];
+    const u=R();pts.push([a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,jitter(.1)])}
+  }else if(kind==='agentloop'){
+   if(i%5<3){const a=R()*Math.PI*2;
+    pts.push([Math.cos(a)*1.02,Math.sin(a)*.7,jitter(.14)])}
+   else{const k=i%5,a=-Math.PI/2+k/5*Math.PI*2;
+    pts.push([Math.cos(a)*1.02+jitter(.2),Math.sin(a)*.7+jitter(.2),jitter(.16)])}
+  }else if(kind==='embeddings'){
+   const c=[[-.82,-.42],[-.48,-.18],[.05,.28],[.55,-.32],[.88,.18]][i%5];
+   pts.push([c[0]+jitter(.34),c[1]+jitter(.34),jitter(.34)]);
+  }else if(kind==='tokens'){
+   const col=i%8,row=Math.floor(i/8)%3;
+   pts.push([-1.05+col*.3+jitter(.17),-.48+row*.48+jitter(.24),jitter(.12)]);
+  }else if(kind==='scatter'){
+   const x=R()*2-1;pts.push([x,-(x*.58+jitter(.3)),jitter(.3)]);
+  }else if(kind==='tree'){
+   const nodes=[[0,-.78],[-.55,-.28],[.55,-.28],[-.85,.28],[-.3,.28],[.3,.28],[.85,.28]];
+   if(i%5<2){const n=nodes[i%7];pts.push([n[0]+jitter(.16),n[1]+jitter(.16),jitter(.16)])}
+   else{const e=[[0,1],[0,2],[1,3],[1,4],[2,5],[2,6]][i%6],u=R();
+    pts.push([nodes[e[0]][0]+(nodes[e[1]][0]-nodes[e[0]][0])*u,
+              nodes[e[0]][1]+(nodes[e[1]][1]-nodes[e[0]][1])*u,jitter(.1)])}
+  }else if(kind==='bars'){
+   const col=i%9,h=.3+((col*37)%62)/72;
+   pts.push([-1.08+col*.27+jitter(.13),.78-R()*h*1.55,jitter(.2)]);
+  }else if(kind==='series'){
+   const x=R()*2-1;pts.push([x,-(x*.58+Math.sin(x*7)*.13)+jitter(.07),jitter(.2)]);
+  }else{
+   const c=i%2?-.4:.4,a=R()*7,r=Math.sqrt(R())*.6;
+   pts.push([c+Math.cos(a)*r,Math.sin(a)*r*.82,jitter(.24)]);
+  }
+ }
+ cloud.forEach((p,i)=>{p.tx=pts[i][0];p.ty=pts[i][1];p.tz=pts[i][2]});
+};
+showDefault();
+</script><script>
+// Red neuronal y loop como diagramas limpios (una sola cosa a la vez, sin puntos debajo)
+(function drawDiagrams(time){
+ const w=oc.clientWidth,h=oc.clientHeight,dark=document.body.classList.contains('dark'),tt=time/1000;
+ if(cloudMode==='neural'||cloudMode==='agentloop'){
+  const grad=ox.createRadialGradient(w/2,h/2,20,w/2,h/2,w*.7);
+  grad.addColorStop(0,dark?'#1d2b22':'#e9f3e4');grad.addColorStop(1,dark?'#12171d':'#f7f3e8');
+  ox.fillStyle=grad;ox.fillRect(0,0,w,h);
+  const green=dark?'#9fd0a8':'#5d8a68',sand='#d9a37e',ink=dark?'#e6e9ec':'#3d4a3a';
+  ox.textAlign='center';ox.font='bold 17px ui-monospace,monospace';
+  if(cloudMode==='neural'){
+   const layers=[3,5,5,2],pts=[];
+   layers.forEach((n,li)=>{for(let j=0;j<n;j++)pts.push([li,w*(.2+li*.2),h/2+(j-(n-1)/2)*Math.min(72,h*.17)])});
+   pts.forEach(a=>pts.forEach(b=>{if(b[0]===a[0]+1){
+    ox.strokeStyle=dark?'rgba(159,208,168,.4)':'rgba(93,138,104,.4)';ox.lineWidth=1.6;
+    ox.beginPath();ox.moveTo(a[1],a[2]);ox.lineTo(b[1],b[2]);ox.stroke()}}));
+   // pulsos viajando por las conexiones
+   for(let k=0;k<14;k++){const a=pts[k%pts.length],b=pts[(k*3+5)%pts.length];
+    if(b[0]!==a[0]+1)continue;const u=(tt*.55+k*.13)%1;
+    ox.fillStyle=sand;ox.beginPath();ox.arc(a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,3.4,0,7);ox.fill()}
+   pts.forEach((p,i)=>{ox.fillStyle=i%7===0?sand:green;ox.beginPath();
+    ox.arc(p[1],p[2],11+1.6*Math.sin(tt*3+i),0,7);ox.fill();
+    ox.strokeStyle=dark?'#12171d':'#fff';ox.lineWidth=2.4;ox.stroke()});
+   ox.fillStyle=ink;
+   ['entrada','oculta','oculta','salida'].forEach((l,i)=>ox.fillText(l,w*(.2+i*.2),h-16));
+  }else{
+   const steps=['Percibir','Razonar','Herramienta','Observar','Responder'];
+   ox.strokeStyle=green;ox.lineWidth=2.6;ox.setLineDash([8,8]);ox.lineDashOffset=-tt*26;
+   ox.beginPath();ox.ellipse(w/2,h/2,w*.3,h*.33,0,0,7);ox.stroke();ox.setLineDash([]);
+   steps.forEach((s,i)=>{const a=-Math.PI/2+i/5*Math.PI*2;
+    const x=w/2+Math.cos(a)*w*.3,y=h/2+Math.sin(a)*h*.33;
+    const active=i===Math.floor(tt*1.1)%5;
+    ox.fillStyle=active?sand:green;ox.beginPath();ox.arc(x,y,active?17:13,0,7);ox.fill();
+    ox.strokeStyle=dark?'#12171d':'#fff';ox.lineWidth=2.6;ox.stroke();
+    ox.fillStyle='#fff';ox.font='bold 17px ui-monospace,monospace';ox.fillText(String(i+1),x,y+4);
+    ox.fillStyle=ink;ox.fillText(s,x,y+34)});
+   ox.fillStyle=ink;ox.font='bold 22px ui-monospace,monospace';ox.fillText('AGENTE',w/2,h/2+6);
+  }
+  ox.textAlign='left';
+ }
+ requestAnimationFrame(drawDiagrams);
+})(0);
+</script><script>
+// Todos los conceptos como diagramas limpios, mismo estilo que red neuronal y loop
+(function drawAll(time){
+ const w=oc.clientWidth,h=oc.clientHeight,dark=document.body.classList.contains('dark'),tt=time/1000;
+ const green=dark?'#9fd0a8':'#5d8a68',sand='#d9a37e',ink=dark?'#e6e9ec':'#3d4a3a';
+ const grad=ox.createRadialGradient(w/2,h/2,20,w/2,h/2,w*.7);
+ grad.addColorStop(0,dark?'#1d2b22':'#e9f3e4');grad.addColorStop(1,dark?'#12171d':'#f7f3e8');
+ ox.fillStyle=grad;ox.fillRect(0,0,w,h);
+ ox.textAlign='center';ox.font='bold 17px ui-monospace,monospace';
+ const title=s=>{ox.fillStyle=ink;ox.font='bold 20px ui-monospace,monospace';ox.fillText(s,w/2,32);
+  ox.font='bold 17px ui-monospace,monospace'};
+ const axes=()=>{ox.strokeStyle=dark?'#3a424c':'#c9d4c5';ox.lineWidth=1.6;ox.beginPath();
+  ox.moveTo(52,44);ox.lineTo(52,h-42);ox.lineTo(w-36,h-42);ox.stroke()};
+ const dot=(x,y,r,col)=>{ox.fillStyle=col;ox.beginPath();ox.arc(x,y,r,0,7);ox.fill();
+  ox.strokeStyle=dark?'#12171d':'#fff';ox.lineWidth=2.2;ox.stroke()};
+ if(cloudMode==='normal'){
+  axes();title('distribución normal');
+  ox.beginPath();
+  for(let px=52;px<w-36;px+=4){const x=(px-w/2)/(w*.24);
+   const y=h-42-Math.exp(-x*x*1.55)*(h-118);px===52?ox.moveTo(px,y):ox.lineTo(px,y)}
+  ox.lineTo(w-36,h-42);ox.lineTo(52,h-42);ox.closePath();
+  ox.fillStyle=dark?'rgba(159,208,168,.28)':'rgba(127,174,138,.30)';ox.fill();
+  ox.strokeStyle=green;ox.lineWidth=3.4;ox.beginPath();
+  for(let px=52;px<w-36;px+=4){const x=(px-w/2)/(w*.24);
+   const y=h-42-Math.exp(-x*x*1.55)*(h-118);px===52?ox.moveTo(px,y):ox.lineTo(px,y)}
+  ox.stroke();
+  ox.strokeStyle=sand;ox.setLineDash([6,6]);ox.beginPath();ox.moveTo(w/2,58);ox.lineTo(w/2,h-42);ox.stroke();ox.setLineDash([]);
+  ox.fillStyle=ink;ox.fillText('μ',w/2,h-20);
+  ox.fillText('μ−σ',w/2-w*.17,h-20);ox.fillText('μ+σ',w/2+w*.17,h-20);
+ }
+ else if(cloudMode==='embeddings'){
+  title('embeddings: lo parecido vive cerca');
+  const words=[['gato',.2,.34],['perro',.32,.48],['SQL',.5,.68],['datos',.62,.56],
+   ['agente',.76,.3],['prompt',.87,.45],['PyME',.68,.8],['banco',.42,.82]];
+  [[0,1],[4,5],[2,3]].forEach(([a,b])=>{ox.strokeStyle=sand;ox.lineWidth=2.4;ox.beginPath();
+   ox.moveTo(words[a][1]*w,words[a][2]*h);ox.lineTo(words[b][1]*w,words[b][2]*h);ox.stroke()});
+  words.forEach(([word,x,y],i)=>{dot(x*w,y*h+Math.sin(tt*2+i)*3,11,i%3===0?sand:green);
+   ox.fillStyle=ink;ox.fillText(word,x*w,y*h+26)});
+ }
+ else if(cloudMode==='tokens'){
+  title('tokens generándose');
+  const toks=['La','IA','aprende','con','datos','y','agentes','que','razonan','✓'];
+  toks.forEach((tok,i)=>{const x=w*.16+(i%5)*w*.17,y=h*.36+Math.floor(i/5)*h*.34;
+   const active=i===Math.floor(tt*2)%10;
+   ox.fillStyle=active?sand:green;ox.beginPath();ox.roundRect(x-58,y-26,116,52,13);ox.fill();
+   ox.fillStyle='#fff';ox.fillText(tok,x,y+5);
+   if(i<9){ox.strokeStyle=green;ox.lineWidth=2;ox.beginPath();
+    ox.moveTo(x+48,y);ox.lineTo(x+w*.17-48,y);ox.stroke()}});
+ }
+ else if(cloudMode==='scatter'){
+  axes();title('dispersión + regresión');
+  for(let i=0;i<70;i++){const x=(i*47%100)/100,y=.16+x*.62+Math.sin(i*91)*.07;
+   dot(60+x*(w-110),h-42-y*(h-110),4.5,i%9===0?sand:green)}
+  ox.strokeStyle=sand;ox.lineWidth=3.6;ox.beginPath();
+  ox.moveTo(66,h-42-.16*(h-110));ox.lineTo(w-46,h-42-.78*(h-110));ox.stroke();
+ }
+ else if(cloudMode==='tree'){
+  title('árbol de decisión');
+  const pts=[[.5,.2],[.3,.47],[.7,.47],[.17,.76],[.43,.76],[.57,.76],[.83,.76]];
+  [[0,1],[0,2],[1,3],[1,4],[2,5],[2,6]].forEach(([a,b])=>{
+   ox.strokeStyle=green;ox.lineWidth=2.6;ox.beginPath();
+   ox.moveTo(pts[a][0]*w,pts[a][1]*h);ox.lineTo(pts[b][0]*w,pts[b][1]*h);ox.stroke()});
+  pts.forEach((p,i)=>dot(p[0]*w,p[1]*h,i===Math.floor(tt*1.5)%7?15:12,
+   i===Math.floor(tt*1.5)%7?sand:green));
+ }
+ else if(cloudMode==='bars'){
+  axes();title('histograma');
+  for(let i=0;i<9;i++){const bh=(.24+.58*Math.abs(Math.sin(i*1.65+tt*.75)))*(h-120);
+   ox.fillStyle=i%3===0?sand:green;
+   ox.beginPath();ox.roundRect(70+i*((w-120)/9),h-42-bh,(w-120)/12,bh,6);ox.fill()}
+ }
+ else if(cloudMode==='series'){
+  axes();title('serie de tiempo → Agentic Products ★');
+  ox.strokeStyle=green;ox.lineWidth=3.6;ox.beginPath();
+  for(let px=52;px<w-36;px+=4){const x=(px-52)/(w-88);
+   const y=h-42-(.14+x*.62+Math.sin(x*13-tt*2)*.055)*(h-118);
+   px===52?ox.moveTo(px,y):ox.lineTo(px,y)}
+  ox.stroke();
+  const u=(tt*.13)%1;
+  dot(52+u*(w-88),h-42-(.14+u*.62+Math.sin(u*13-tt*2)*.055)*(h-118),8,sand);
+ }
+ else if(cloudMode==='venn'){
+  title('colaboración');
+  const dx=58+Math.sin(tt*1.5)*16;
+  [[w/2-dx,green,'tu idea'],[w/2+dx,sand,'IA']].forEach(([cx2,col,l])=>{
+   ox.strokeStyle=col;ox.lineWidth=3.6;ox.beginPath();ox.arc(cx2,h/2+10,76,0,7);ox.stroke();
+   ox.fillStyle=col+'2e';ox.fill();
+   ox.fillStyle=ink;ox.fillText(l,cx2+(col===green?-34:34),h/2+14)});
+ }
+ ox.textAlign='left';
+ requestAnimationFrame(drawAll);
+})(0);
+</script><script>
+// Correcciones: red y loop visibles + ajustes por apartado
+(function drawFixed(time){
+ const w=oc.clientWidth,h=oc.clientHeight,dark=document.body.classList.contains('dark'),tt=time/1000;
+ const green=dark?'#9fd0a8':'#5d8a68',sand='#d9a37e',ink=dark?'#e6e9ec':'#3d4a3a';
+ const bg=()=>{const grad=ox.createRadialGradient(w/2,h/2,20,w/2,h/2,w*.7);
+  grad.addColorStop(0,dark?'#1d2b22':'#e9f3e4');grad.addColorStop(1,dark?'#12171d':'#f7f3e8');
+  ox.fillStyle=grad;ox.fillRect(0,0,w,h)};
+ ox.textAlign='center';ox.font='bold 17px ui-monospace,monospace';
+ const title=s=>{ox.fillStyle=ink;ox.font='bold 20px ui-monospace,monospace';ox.fillText(s,w/2,32);
+  ox.font='bold 17px ui-monospace,monospace'};
+ const dot=(x,y,r,col)=>{ox.fillStyle=col;ox.beginPath();ox.arc(x,y,r,0,7);ox.fill();
+  ox.strokeStyle=dark?'#12171d':'#fff';ox.lineWidth=2.4;ox.stroke()};
+ if(cloudMode==='neural'){
+  bg();title('red neuronal');
+  const layers=[3,5,5,2],pts=[];
+  layers.forEach((n,li)=>{for(let j=0;j<n;j++)pts.push([li,w*(.2+li*.2),h/2+(j-(n-1)/2)*Math.min(72,h*.17)])});
+  pts.forEach(a=>pts.forEach(b=>{if(b[0]===a[0]+1){
+   ox.strokeStyle=dark?'rgba(159,208,168,.4)':'rgba(93,138,104,.4)';ox.lineWidth=1.6;
+   ox.beginPath();ox.moveTo(a[1],a[2]);ox.lineTo(b[1],b[2]);ox.stroke()}}));
+  for(let k=0;k<16;k++){const a=pts[k%8],b=pts[3+(k*3)%10];
+   if(b[0]!==a[0]+1)continue;const u=(tt*.55+k*.11)%1;
+   ox.fillStyle=sand;ox.beginPath();ox.arc(a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,3.4,0,7);ox.fill()}
+  pts.forEach((p,i)=>dot(p[1],p[2],15+2*Math.sin(tt*3+i),i%7===0?sand:green));
+  ox.fillStyle=ink;
+  ['entrada','oculta','oculta','salida'].forEach((l,i)=>ox.fillText(l,w*(.2+i*.2),h-16));
+ }
+ else if(cloudMode==='agentloop'){
+  bg();title('loop del agente');
+  const steps=['Percibir','Razonar','Herramienta','Observar','Responder'];
+  ox.strokeStyle=green;ox.lineWidth=2.8;ox.setLineDash([8,8]);ox.lineDashOffset=-tt*28;
+  ox.beginPath();ox.ellipse(w/2,h/2+8,w*.29,h*.31,0,0,7);ox.stroke();ox.setLineDash([]);
+  steps.forEach((s,i)=>{const a=-Math.PI/2+i/5*Math.PI*2;
+   const x=w/2+Math.cos(a)*w*.29,y=h/2+8+Math.sin(a)*h*.31;
+   const active=i===Math.floor(tt*1.1)%5;
+   dot(x,y,active?22:17,active?sand:green);
+   ox.fillStyle='#fff';ox.fillText(String(i+1),x,y+4);
+   ox.fillStyle=ink;ox.fillText(s,x,y+34)});
+  ox.fillStyle=ink;ox.font='bold 22px ui-monospace,monospace';ox.fillText('AGENTE',w/2,h/2+14);
+ }
+ else if(cloudMode==='tree'){
+  bg();title('árbol de IA agéntica');
+  const labels=['IA','LLM','Herramientas','Prompt','RAG','Memoria','Guardrails'];
+  const pts=[[.5,.2],[.28,.47],[.72,.47],[.15,.76],[.41,.76],[.59,.76],[.85,.76]];
+  [[0,1],[0,2],[1,3],[1,4],[2,5],[2,6]].forEach(([a,b])=>{
+   ox.strokeStyle=green;ox.lineWidth=2.6;ox.beginPath();
+   ox.moveTo(pts[a][0]*w,pts[a][1]*h);ox.lineTo(pts[b][0]*w,pts[b][1]*h);ox.stroke()});
+  pts.forEach((p,i)=>{const active=i===Math.floor(tt*1.4)%7;
+   dot(p[0]*w,p[1]*h,active?19:15,active?sand:green);
+   ox.fillStyle=ink;ox.fillText(labels[i],p[0]*w,p[1]*h+30)});
+ }
+ else if(cloudMode==='bars'){
+  bg();
+  const types=[
+   ['histograma normal',[.18,.34,.58,.88,1,.88,.58,.34,.18]],
+   ['histograma sesgado a la derecha',[1,.82,.62,.45,.32,.22,.15,.1,.06]],
+   ['histograma bimodal',[.35,.72,.95,.55,.3,.55,.95,.72,.35]],
+   ['histograma uniforme',[.62,.66,.6,.64,.62,.66,.6,.64,.62]],
+   ['histograma sesgado a la izquierda',[.06,.1,.15,.22,.32,.45,.62,.82,1]]];
+  const idx=Math.floor(tt/2.6)%types.length,[name,vals]=types[idx];
+  title(name);
+  ox.strokeStyle=dark?'#3a424c':'#c9d4c5';ox.lineWidth=1.6;ox.beginPath();
+  ox.moveTo(52,44);ox.lineTo(52,h-42);ox.lineTo(w-36,h-42);ox.stroke();
+  vals.forEach((v,i)=>{const bh=v*(h-122);
+   ox.fillStyle=i%3===0?sand:green;
+   ox.beginPath();ox.roundRect(70+i*((w-120)/9),h-42-bh,(w-120)/12,bh,6);ox.fill()});
+  ox.fillStyle=ink;ox.fillText('frecuencia',76,58);
+ }
+ else if(cloudMode==='series'){
+  bg();title('trayectoria profesional');
+  ox.strokeStyle=dark?'#3a424c':'#c9d4c5';ox.lineWidth=1.6;ox.beginPath();
+  ox.moveTo(76,44);ox.lineTo(76,h-52);ox.lineTo(w-30,h-52);ox.stroke();
+  const places=['Judicial','RRHH','PyME','Agentic Products'],years=['2021','2022','2025','2026'];
+  ox.fillStyle=ink;ox.save();ox.translate(28,h/2);ox.rotate(-Math.PI/2);
+  ox.fillText('años',0,0);ox.restore();
+  const pts=places.map((p,i)=>[w*(.2+i*.21),h-52-(i*.24+.14)*(h-130)]);
+  ox.strokeStyle=green;ox.lineWidth=3.6;ox.beginPath();
+  pts.forEach((p,i)=>i?ox.lineTo(p[0],p[1]):ox.moveTo(p[0],p[1]));ox.stroke();
+  pts.forEach((p,i)=>{dot(p[0],p[1],i===3?11:8,i===3?sand:green);
+   ox.fillStyle=ink;ox.fillText(years[i],64,p[1]+4);
+   ox.fillText(places[i],p[0],h-28)});
+  const u=(tt*.16)%1,seg=Math.min(2,Math.floor(u*3)),f=u*3-seg;
+  dot(pts[seg][0]+(pts[seg+1][0]-pts[seg][0])*f,
+      pts[seg][1]+(pts[seg+1][1]-pts[seg][1])*f,7,sand);
+ }
+ else if(cloudMode==='venn'){
+  bg();title('colaboración');
+  const dx=58+Math.sin(tt*1.5)*14;
+  [[w/2-dx,green,'tu idea',-40],[w/2+dx,sand,'IA',40]].forEach(([cx2,col,l,off])=>{
+   ox.strokeStyle=col;ox.lineWidth=3.6;ox.beginPath();ox.arc(cx2,h/2+12,Math.min(112,h*.34),0,7);ox.stroke();
+   ox.fillStyle=col+'2e';ox.fill();
+   ox.fillStyle=ink;ox.fillText(l,cx2+off,h/2+16)});
+  ox.fillStyle=ink;ox.font='bold 22px ui-monospace,monospace';
+  ox.fillText('éxito',w/2,h/2+18);
+ }
+ ox.textAlign='left';
+ requestAnimationFrame(drawFixed);
+})(0);
+</script><script>
+document.querySelectorAll('[data-proximamente]').forEach(a=>a.addEventListener('click',e=>{
+ e.preventDefault();
+ const c=document.getElementById('cmds');
+ if(c)c.innerHTML='<div>$ sección en construcción</div><div>próximamente en rafaplaton.com</div>';
+}));
+</script></body></html>
