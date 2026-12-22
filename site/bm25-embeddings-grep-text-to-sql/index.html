@@ -293,6 +293,9 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
       <p class="prompt">./02-los-seis-metodos</p>
       <h2>Seis formas de encontrar la tabla correcta</h2>
       <p>Cada método «entiende» la pregunta de una manera distinta. Ninguno gana siempre: cada uno tiene un caso donde brilla y otro donde se cae. Fíjate en <em>por qué</em>, porque en la dinámica vas a predecir. Y si quieres ir más lejos, cada tarjeta se voltea con su botón <strong>«Ver a fondo»</strong> para ver cómo funciona el método por dentro.</p>
+      <div class="callout">
+        <p><strong>¿LLM o agente? No es lo mismo.</strong> Un <strong>LLM</strong> hace una llamada: lee lo que le entregan y decide o redacta. Un <strong>agente</strong> es un LLM en un <strong>loop con herramientas</strong>: decide qué hacer, observa el resultado y decide el siguiente paso, varias veces. Por eso <strong>«Grep con agente» sí es agente</strong> —el LLM decide en el loop qué buscar con grep, reformula y hace varias pasadas— y <strong>«BM25 + LLM» no lo es</strong>: es un pipeline fijo, BM25 busca una vez y el LLM elige entre los candidatos, sin loop ni herramientas. Si el LLM pudiera reformular la consulta y volver a llamar a BM25 varias veces, eso ya sería <strong>«BM25 con agente»</strong>.</p>
+      </div>
 
       <div class="methods">
 
@@ -429,51 +432,7 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
           <div class="flip">
           <div class="face front">
           <div class="method-head">
-            <span class="tag">Método 4 · recuperar y elegir</span>
-            <button class="deep-btn flip-btn" type="button" aria-expanded="false">Ver a fondo ↻</button>
-          </div>
-          <h3>Embeddings + LLM</h3>
-          <p class="def">El otro híbrido: embeddings recupera un <strong>top-k amplio</strong> de definiciones y tablas candidatas, y el <strong>LLM lee esas definiciones</strong>, las reordena y <strong>elige el schema linking correcto</strong> antes de generar el SQL. A diferencia del híbrido clásico, aquí no se fusionan rankings: hay un modelo <em>leyendo y decidiendo</em> entre candidatos. Y a diferencia de grep con agente, no hay loop de herramientas: es <strong>una recuperación + una elección</strong>.</p>
-          <div class="tokens" aria-hidden="true"><span>embeddings → top-15</span><span class="hot">LLM lee y elige ✓</span><span>→ SQL</span></div>
-          <div class="vs">
-            <div class="win"><b>✓ Gana cuando…</b>Hay paráfrasis <em>y</em> desambiguación entre definiciones parecidas: venta bruta vs. neta, pedidos entregados vs. pendientes. Embeddings trae a las candidatas; el LLM nota la negación o el matiz y elige bien.</div>
-            <div class="lose"><b>✗ Pierde cuando…</b>El candidato correcto no entró en el top-k de embeddings: el LLM no puede elegir lo que no ve. Además paga una llamada extra y algo de varianza por preguntas que el híbrido clásico resolvía solo.</div>
-          </div>
-          </div>
-          <div class="face back" id="fondo-embeddings-llm" inert aria-hidden="true">
-            <div class="method-head">
-            <span class="tag">Método 4 · a fondo</span>
-            <button class="deep-btn flip-btn" type="button" aria-expanded="true">↩ Volver</button>
-            </div>
-            <h3>Embeddings + LLM</h3>
-            <div class="deep">
-            <h4>Qué es</h4>
-            <p>Dos etapas: <em>recuperar con holgura</em> y <em>elegir con criterio</em>. Embeddings trae todo lo parecido sin exigirle precisión, y el LLM lee las definiciones completas para quedarse con las que de verdad corresponden.</p>
-            <h4>Cómo funciona</h4>
-            <ol>
-              <li><strong>Recuperación amplia:</strong> embeddings trae un top-k generoso (10–20), aceptando ruido para no perder al correcto.</li>
-              <li><strong>Elección:</strong> el LLM devuelve salida estructurada: tablas elegidas, evidencia y confianza; si no puede decidir, se abstiene o pregunta.</li>
-              <li><strong>SQL:</strong> se genera solo con las piezas elegidas.</li>
-            </ol>
-            <h4>Mini ejemplo</h4>
-            <p>«¿Cuánto vendimos de verdad, ya sin devoluciones?» Embeddings trae <em>venta bruta</em> y <em>venta neta</em>, pegadas como vectores. El LLM lee ambas, nota el «ya sin» y elige la neta.</p>
-            <h4>Perfil</h4>
-            <ul>
-              <li><strong>Costo:</strong> medio; una llamada extra al LLM por pregunta.</li>
-              <li><strong>Latencia:</strong> la de esa llamada: ni milisegundos ni un loop completo.</li>
-              <li><strong>Varianza:</strong> media-baja con salida estructurada y temperatura baja.</li>
-            </ul>
-            <p style="margin-top:10px">En pruebas reales puede resultar mejor que el híbrido clásico al desambiguar, pero su techo es el top-k: no elige lo que embeddings no trajo. Hipótesis a medir, no promesa.</p>
-            </div>
-          </div>
-          </div>
-        </article>
-
-        <article class="method">
-          <div class="flip">
-          <div class="face front">
-          <div class="method-head">
-            <span class="tag">Método 5 · texto exacto</span>
+            <span class="tag">Método 4 · texto exacto</span>
             <button class="deep-btn flip-btn" type="button" aria-expanded="false">Ver a fondo ↻</button>
           </div>
           <h3>Grep solo</h3>
@@ -486,7 +445,7 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
           </div>
           <div class="face back" id="fondo-grep" inert aria-hidden="true">
             <div class="method-head">
-            <span class="tag">Método 5 · a fondo</span>
+            <span class="tag">Método 4 · a fondo</span>
             <button class="deep-btn flip-btn" type="button" aria-expanded="true">↩ Volver</button>
             </div>
             <h3>Grep solo</h3>
@@ -516,7 +475,7 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
           <div class="flip">
           <div class="face front">
           <div class="method-head">
-            <span class="tag">Método 6 · investigar primero</span>
+            <span class="tag">Método 5 · investigar primero</span>
             <button class="deep-btn flip-btn" type="button" aria-expanded="false">Ver a fondo ↻</button>
           </div>
           <h3>Grep con agente</h3>
@@ -532,13 +491,13 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
           </div>
           <div class="face back" id="fondo-grep-agente" inert aria-hidden="true">
             <div class="method-head">
-            <span class="tag">Método 6 · a fondo</span>
+            <span class="tag">Método 5 · a fondo</span>
             <button class="deep-btn flip-btn" type="button" aria-expanded="true">↩ Volver</button>
             </div>
             <h3>Grep con agente</h3>
             <div class="deep">
             <h4>Qué es</h4>
-            <p>Un LLM en un loop con herramientas que explora el corpus con grep antes de comprometerse con un SQL. A diferencia de embeddings + LLM, aquí puede <em>salir a buscar</em> lo que falta, reformulando las veces que haga falta.</p>
+            <p>Un LLM en un loop con herramientas que explora el corpus con grep antes de comprometerse con un SQL. Por eso sí es agente: el LLM decide en cada vuelta qué buscar, reformula y hace varias pasadas. A diferencia de BM25 + LLM —un pipeline fijo de una búsqueda y una elección—, aquí puede <em>salir a buscar</em> lo que falta.</p>
             <h4>Cómo funciona</h4>
             <ol>
               <li><strong>Plan:</strong> lee la pregunta y decide qué términos buscar primero.</li>
@@ -554,6 +513,50 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
               <li><strong>Latencia:</strong> segundos, según las pasadas que necesite.</li>
               <li><strong>Varianza:</strong> media; se ancla a evidencia exacta, pero el camino puede cambiar entre corridas.</li>
             </ul>
+            </div>
+          </div>
+          </div>
+        </article>
+
+        <article class="method">
+          <div class="flip">
+          <div class="face front">
+          <div class="method-head">
+            <span class="tag">Método 6 · recuperar y elegir</span>
+            <button class="deep-btn flip-btn" type="button" aria-expanded="false">Ver a fondo ↻</button>
+          </div>
+          <h3>BM25 + LLM</h3>
+          <p class="def">Un <strong>pipeline fijo en dos pasos</strong>, no un agente. Primero <strong>BM25 recupera un top-k amplio</strong> de definiciones y tablas candidatas por coincidencia ponderada de palabras; después el <strong>LLM lee solo esos candidatos</strong>, desambigua entre definiciones parecidas —incluida la negación—, elige el <strong>schema linking</strong> correcto y genera el SQL. No hay loop ni herramientas: BM25 busca una vez y el LLM decide entre lo que le llegó. Si el LLM pudiera reformular la consulta y volver a llamar a BM25 varias veces, eso ya sería <strong>«BM25 con agente»</strong>.</p>
+          <div class="tokens" aria-hidden="true"><span>BM25 → top-15</span><span class="hot">LLM lee y elige ✓</span><span>→ SQL</span></div>
+          <div class="vs">
+            <div class="win"><b>✓ Gana cuando…</b>Hay vocabulario compartido pero ambigüedad entre definiciones cercanas: venta bruta vs. neta, pedidos entregados vs. pendientes. BM25 trae a las candidatas porque las palabras coinciden; el LLM lee, nota el matiz o la negación y elige bien.</div>
+            <div class="lose"><b>✗ Pierde cuando…</b>La pregunta es una paráfrasis sin tokens compartidos («locales que desplazaron…») y el candidato correcto ni siquiera entra en el top-k de BM25: el LLM no puede elegir lo que no le llegó. Ahí quien rescata es embeddings.</div>
+          </div>
+          </div>
+          <div class="face back" id="fondo-bm25-llm" inert aria-hidden="true">
+            <div class="method-head">
+            <span class="tag">Método 6 · a fondo</span>
+            <button class="deep-btn flip-btn" type="button" aria-expanded="true">↩ Volver</button>
+            </div>
+            <h3>BM25 + LLM</h3>
+            <div class="deep">
+            <h4>Qué es</h4>
+            <p>Dos etapas fijas: <em>recuperar con holgura</em> y <em>elegir con criterio</em>. BM25 trae todo lo que comparte palabras sin exigirle precisión, y el LLM lee las definiciones completas para quedarse con las que de verdad corresponden. No es un agente: no decide qué buscar ni repite la búsqueda; si pudiera reformular y volver a llamar a BM25, sería «BM25 con agente».</p>
+            <h4>Cómo funciona</h4>
+            <ol>
+              <li><strong>Recuperación amplia:</strong> BM25 trae un top-k generoso (10–20) por coincidencia ponderada de palabras, aceptando ruido para no perder al correcto.</li>
+              <li><strong>Elección:</strong> el LLM lee solo esos candidatos y devuelve salida estructurada: tablas elegidas, evidencia y confianza; si no puede decidir, se abstiene o pregunta.</li>
+              <li><strong>SQL:</strong> se genera solo con las piezas elegidas.</li>
+            </ol>
+            <h4>Mini ejemplo</h4>
+            <p>«¿Cuánto vendimos de verdad, ya sin devoluciones?» BM25 trae <em>venta bruta</em> y <em>venta neta</em>, porque ambas comparten «vendimos» y «devoluciones». El LLM lee ambas, nota el «ya sin» y elige la neta.</p>
+            <h4>Perfil</h4>
+            <ul>
+              <li><strong>Costo:</strong> medio; una llamada extra al LLM sobre pocos candidatos.</li>
+              <li><strong>Latencia:</strong> la de esa llamada: ni milisegundos ni un loop completo.</li>
+              <li><strong>Varianza:</strong> media-baja con salida estructurada y temperatura baja; mayor que BM25 solo, que es determinista.</li>
+            </ul>
+            <p style="margin-top:10px">Su techo es el top-k de BM25: desambigua muy bien entre lo que llegó, pero no elige lo que la paráfrasis dejó fuera. Hipótesis a medir, no promesa.</p>
             </div>
           </div>
           </div>
@@ -592,13 +595,6 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
         <thead><tr><th>Método</th><th>Costo</th><th>Accuracy*</th><th>Latencia</th><th>Varianza</th></tr></thead>
         <tbody>
           <tr>
-            <td data-l="">Grep solo</td>
-            <td data-l="Costo"><span class="lvl hi">casi cero</span></td>
-            <td data-l="Accuracy">exacto en códigos; ciego a sinónimos</td>
-            <td data-l="Latencia"><span class="lvl hi">milisegundos</span></td>
-            <td data-l="Varianza"><span class="lvl hi">nula</span> (determinista)</td>
-          </tr>
-          <tr>
             <td data-l="">BM25</td>
             <td data-l="Costo"><span class="lvl hi">muy bajo</span></td>
             <td data-l="Accuracy">alta si hay vocabulario compartido</td>
@@ -620,11 +616,11 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
             <td data-l="Varianza"><span class="lvl hi">casi nula</span></td>
           </tr>
           <tr>
-            <td data-l="">Embeddings + LLM</td>
-            <td data-l="Costo"><span class="lvl mid">medio</span> (una llamada extra al LLM)</td>
-            <td data-l="Accuracy"><span class="lvl hi">alta en paráfrasis y desambiguación</span>, si el candidato entró en el top-k</td>
-            <td data-l="Latencia"><span class="lvl mid">una llamada al LLM</span></td>
-            <td data-l="Varianza"><span class="lvl mid">media-baja</span> con salida estructurada</td>
+            <td data-l="">Grep solo</td>
+            <td data-l="Costo"><span class="lvl hi">casi cero</span></td>
+            <td data-l="Accuracy">exacto en códigos; ciego a sinónimos</td>
+            <td data-l="Latencia"><span class="lvl hi">milisegundos</span></td>
+            <td data-l="Varianza"><span class="lvl hi">nula</span> (determinista)</td>
           </tr>
           <tr>
             <td data-l="">Grep con agente</td>
@@ -632,6 +628,13 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
             <td data-l="Accuracy"><span class="lvl hi">probablemente la mayor</span>, sobre todo en ambiguas y negaciones</td>
             <td data-l="Latencia"><span class="lvl lo">segundos</span></td>
             <td data-l="Varianza"><span class="lvl mid">media</span>: menor que el agente solo, mayor que lo determinista</td>
+          </tr>
+          <tr>
+            <td data-l="">BM25 + LLM</td>
+            <td data-l="Costo"><span class="lvl mid">medio</span> (una llamada extra al LLM sobre pocos candidatos)</td>
+            <td data-l="Accuracy"><span class="lvl hi">alta en desambiguación</span> con vocabulario compartido, si el candidato entró en el top-k de BM25; débil en paráfrasis</td>
+            <td data-l="Latencia"><span class="lvl mid">una llamada al LLM</span></td>
+            <td data-l="Varianza"><span class="lvl mid">media-baja</span> con salida estructurada</td>
           </tr>
           <tr>
             <td data-l="">Agente solo <span class="muted">(contraste)</span></td>
@@ -645,7 +648,7 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
       <p class="muted" style="font-size:.88rem">* Accuracy de recuperación: traer las tablas y definiciones correctas (y, al final, que el SQL responda bien). Comparación cualitativa, previa a medición.</p>
 
       <div class="callout">
-        <p>La lectura correcta: el agente con grep probablemente <strong>gana en accuracy</strong> y <strong>baja la varianza frente al agente solo</strong>, porque se ancla a evidencia exacta y usa menos contexto. Pero contra BM25 o el híbrido fijo, <strong>pierde en costo y latencia</strong> —son varias llamadas al LLM— y su varianza es mayor que la de una recuperación determinista, porque el camino de búsqueda puede cambiar entre corridas. En el medio queda <strong>embeddings + LLM</strong>: en pruebas reales puede resultar mejor que el híbrido clásico al desambiguar definiciones parecidas, pagando una sola llamada extra y algo de varianza; su techo es el top-k, porque el LLM no puede elegir un candidato que embeddings no trajo.</p>
+        <p>La lectura correcta: el agente con grep probablemente <strong>gana en accuracy</strong> y <strong>baja la varianza frente al agente solo</strong>, porque se ancla a evidencia exacta y usa menos contexto. Pero contra BM25 o el híbrido fijo, <strong>pierde en costo y latencia</strong> —son varias llamadas al LLM— y su varianza es mayor que la de una recuperación determinista, porque el camino de búsqueda puede cambiar entre corridas. En el medio queda <strong>BM25 + LLM</strong>: desambigua definiciones parecidas cuando el vocabulario compartido las trae al top-k, pagando una sola llamada extra sobre pocos candidatos y algo de varianza; su techo es ese top-k de BM25, porque el LLM no puede elegir un candidato que la paráfrasis dejó fuera —ahí rescata embeddings—. Y ojo: no es un agente, es un pipeline fijo; el agente es el de grep, que decide en un loop qué buscar.</p>
       </div>
     </section>
 
@@ -658,8 +661,8 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
       <div class="cascade">
         <div class="cnode"><h3>1 · Pipeline híbrido (la vía rápida)</h3><p>Toda pregunta entra primero por la búsqueda híbrida: BM25 + embeddings (+ grep para códigos), fusión RRF y top-k de contexto. Barato, rápido y estable. La mayoría de las preguntas se resuelven aquí.</p></div>
         <div class="carrow">↓ ¿confianza alta y un ganador claro? → SQL directo &nbsp;·&nbsp; ¿definiciones parecidas compitiendo? ↓</div>
-        <div class="cnode"><h3>2 · Embeddings + LLM (la vía intermedia)</h3><p>Cuando el top-k trae candidatas que se parecen demasiado —venta bruta vs. neta, entregados vs. pendientes— el LLM lee las definiciones y elige el schema linking. Una sola llamada extra, sin loop de herramientas.</p></div>
-        <div class="carrow">↓ ¿ni así hay evidencia, o hay que salir a buscarla? ↓</div>
+        <div class="cnode"><h3>2 · BM25 + LLM (la vía intermedia)</h3><p>Cuando BM25 trae candidatas que se parecen demasiado —venta bruta vs. neta, entregados vs. pendientes— el LLM lee solo esas definiciones y elige el schema linking. Una sola llamada extra, sin loop ni herramientas: un pipeline fijo, no un agente.</p></div>
+        <div class="carrow">↓ ¿la paráfrasis dejó fuera al candidato, o hay que salir a buscar la evidencia? ↓</div>
         <div class="cnode"><h3>3 · Grep con agente (la vía de investigación)</h3><p>Solo los casos difíciles pagan el loop del agente: reformular, explorar definiciones, verificar valores, detectar negaciones. El promedio de costo y latencia se mantiene bajo, y la accuracy sube justo donde dolía.</p></div>
         <div class="carrow">↓ ¿ni así hay evidencia suficiente? ↓</div>
         <div class="cnode"><h3>4 · Abstenerse o preguntar</h3><p>Si dos definiciones compiten demasiado cerca —«ventas»: ¿brutas o netas?— lo correcto no es adivinar: es preguntar o decir «no encontré un buen match». Una abstención honesta vale más que un SQL elegante y equivocado.</p></div>
@@ -669,7 +672,7 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
       <ul class="checks">
         <li><strong>Máximo de iteraciones</strong> del loop (p. ej. 5 búsquedas): si no encontró evidencia, se abstiene.</li>
         <li><strong>Corpus permitido:</strong> solo puede grepear las definiciones y tablas autorizadas, nada más.</li>
-        <li><strong>Salida estructurada:</strong> tablas elegidas, evidencia citada y nivel de confianza, no texto libre. Lo mismo aplica a la elección de embeddings + LLM: estructura y temperatura baja para domar la varianza.</li>
+        <li><strong>Salida estructurada:</strong> tablas elegidas, evidencia citada y nivel de confianza, no texto libre. Lo mismo aplica a la elección de BM25 + LLM: estructura y temperatura baja para domar la varianza.</li>
         <li><strong>Umbral mínimo</strong> de similitud/confianza para aceptar un match; debajo de eso, preguntar.</li>
       </ul>
     </section>
@@ -697,7 +700,7 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
           <h3>El experimento</h3>
           <ul>
             <li>Un mismo <strong>banco de preguntas</strong> con su respuesta correcta conocida (incluidas paráfrasis, códigos, negaciones y ambiguas).</li>
-            <li>Cada configuración —BM25, embeddings, híbrido, embeddings + LLM, grep solo, grep con agente, agente solo— corre el banco completo.</li>
+            <li>Cada configuración —BM25, embeddings, híbrido, grep solo, grep con agente, BM25 + LLM, agente solo— corre el banco completo.</li>
             <li>Las que tienen varianza se <strong>repiten varias veces</strong>: una sola corrida no dice nada.</li>
           </ul>
         </div>
@@ -711,15 +714,15 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
           </ul>
         </div>
       </div>
-      <p style="margin-top:20px">Con esos números, la cascada deja de ser una intuición: sabrás qué porcentaje de preguntas resuelve el híbrido, cuánto cuesta escalar a embeddings + LLM o al agente con grep, y si la ganancia de accuracy paga ese costo.</p>
+      <p style="margin-top:20px">Con esos números, la cascada deja de ser una intuición: sabrás qué porcentaje de preguntas resuelve el híbrido, cuánto cuesta escalar a BM25 + LLM o al agente con grep, y si la ganancia de accuracy paga ese costo.</p>
 
       <div class="truco">
-        <p><span class="truco-tag">Truco activado:</span> antes de buscar, traduce las palabras del usuario al vocabulario de tus definiciones con un <strong>diccionario de sinónimos</strong> —<code>locales → sucursal</code>, <code>desplazar → vender</code>, <code>vigente → activo</code>—. ¿Dónde rinde más? En <strong>BM25</strong>: ataca justo su debilidad (que las palabras no coincidan) y sigue siendo barato y determinista. La letra chica: el diccionario hay que construirlo y mantenerlo, y no cubre el sinónimo que nadie previó.</p>
+        <p><span class="truco-tag">Truco activado:</span> antes de buscar, traduce las palabras del usuario al vocabulario de tus definiciones con un <strong>diccionario de sinónimos</strong> —<code>locales → sucursal</code>, <code>desplazar → vender</code>, <code>vigente → activo</code>—. ¿Dónde rinde más? En <strong>BM25</strong>: ataca justo su debilidad (que las palabras no coincidan) y sigue siendo barato y determinista. De paso ayuda a <strong>BM25 + LLM</strong> a no perder candidatos por vocabulario antes de que el LLM elija. La letra chica: el diccionario hay que construirlo y mantenerlo, y no cubre el sinónimo que nadie previó.</p>
       </div>
 
       <div class="takeaway">
         <p class="prompt">echo $FRASE_PARA_LLEVAR</p>
-        <p><b>Grep</b> encuentra lo exacto, <b>BM25</b> ordena por palabras, <b>embeddings</b> acercan significados, el <b>híbrido</b> combina señales, <b>embeddings + LLM</b> elige entre candidatas y el <b>agente con grep</b> investiga antes de escribir SQL. <span class="cursor"></span></p>
+        <p><b>BM25</b> ordena por palabras, <b>embeddings</b> acercan significados, el <b>híbrido</b> combina señales, <b>grep</b> encuentra lo exacto, el <b>agente con grep</b> investiga en un loop antes de escribir SQL y <b>BM25 + LLM</b> —pipeline fijo, sin loop— elige entre las candidatas que BM25 recuperó. <span class="cursor"></span></p>
       </div>
     </section>
 
@@ -767,12 +770,12 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
   });
 
   // ---- dinámica ----
-  var OPTIONS=['BM25','Embeddings','Híbrido','Embeddings + LLM','Grep solo','Grep con agente'];
+  var OPTIONS=['BM25','Embeddings','Híbrido','Grep solo','Grep con agente','BM25 + LLM'];
   var QUESTIONS=[
     {
       q:'«¿Qué significa SKU_CAFE_250?»',
       hint:'La definición vive en el diccionario de productos. ¿Quién la recupera mejor?',
-      answer:4,
+      answer:3,
       also:'BM25 también lo encuentra: el código es un token rarísimo y eso pesa mucho. Pero grep lo resuelve exacto, sin índice ni vectores.',
       why:'Un código como SKU_CAFE_250 no tiene «significado» que un vector pueda acercar, ni sinónimos que interpretar. Es texto exacto: el terreno de grep. Embeddings, en cambio, puede traer productos «parecidos» que no son este.',
       context:'La línea exacta del diccionario: «SKU_CAFE_250 — café en grano, bolsa de 250 g, categoría café».',
@@ -782,7 +785,7 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
       q:'«¿Qué locales desplazaron más café?»',
       hint:'Ojo con las palabras: la base habla de sucursales y ventas, no de locales ni de desplazar.',
       answer:1,
-      also:'Embeddings + LLM también llegaría, pero pagando una llamada extra para elegir entre candidatas que aquí no compiten: cuando el vecino semántico es claro, embeddings solo basta.',
+      also:'BM25 + LLM aquí pierde: si «sucursales» ni siquiera entra en el top-k de BM25 —porque «locales» y «desplazaron» no coinciden con ningún token de la definición—, el LLM no puede elegir lo que no le llegó. La paráfrasis es justo el caso donde embeddings rescata.',
       why:'Es una paráfrasis pura: «local» ≈ sucursal y «desplazar» ≈ vender, sin compartir tokens con las definiciones. BM25 y grep buscan palabras que no están; embeddings acerca el significado aunque cambien las palabras.',
       context:'Las tablas ventas, sucursales y productos, recuperadas por cercanía semántica.',
       sql:'El LLM recibe el mapa correcto y agrupa la venta neta, SUM(importe - devoluciones), por sucursal. Con BM25, el top-k vendría vacío o con tablas irrelevantes: SQL elegante, respuesta inventada.'
@@ -799,9 +802,9 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
     {
       q:'«Pedidos sin entregar»',
       hint:'En el diccionario existen dos definiciones: «pedidos entregados» y «pedidos pendientes de entrega».',
-      answer:5,
+      answer:4,
       trap:true,
-      also:'Embeddings + LLM se acerca mucho: si ambas definiciones entran en el top-k, el LLM lee «sin entregar» y nota la negación. Pero depende de que el candidato correcto venga en ese top-k; grep con agente gana porque investiga la evidencia exacta —busca, lee y verifica el valor real de estado— en vez de elegir solo entre lo que embeddings le trajo. Un híbrido con validación explícita de negación también puede resolverlo. Lo que no puede es embeddings solo.',
+      also:'BM25 + LLM se acerca mucho: BM25 trae ambas definiciones porque comparten «entregar», y el LLM lee «sin entregar» y nota la negación. Pero grep con agente sigue ganando porque investiga la evidencia exacta —busca, lee y verifica el valor real de estado— en vez de elegir solo entre lo que BM25 le trajo en una sola pasada. Un híbrido con validación explícita de negación también puede resolverlo. Lo que no puede es embeddings solo.',
       why:'La intuición dice embeddings… y ahí está la trampa: «sin entregar» y «entregados» hablan del mismo tema, así que sus vectores quedan pegados, aunque significan lo contrario. La negación necesita que alguien la note: el agente lee ambas definiciones, detecta el «sin» y elige «pendientes de entrega» —o pregunta si duda—.',
       context:'Ambas definiciones candidatas, con la evidencia de que «pendientes de entrega» corresponde a estado = \'PENDIENTE\'.',
       sql:'WHERE estado = \'PENDIENTE\', no \'ENTREGADO\'. Con embeddings solo, el SQL respondería exactamente lo contrario de lo preguntado… con total confianza. Cuesta más y tarda más que el híbrido: es el precio de acertar en el caso tramposo.'
@@ -827,7 +830,7 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
     {
       q:'«¿En qué tabla está la columna sucursal_id?»',
       hint:'No hay nada que interpretar: es un identificador exacto del esquema.',
-      answer:4,
+      answer:3,
       also:'BM25 también podría encontrarlo, porque el token es rarísimo. Pero grep lo resuelve exacto, sin índice ni vectores.',
       why:'Es un identificador exacto: sucursal_id no tiene sinónimos ni «significado» que acercar. Grep encuentra al instante en qué definiciones del esquema aparece la columna, sin interpretar nada.',
       context:'La definición/esquema donde aparece sucursal_id: las tablas que la contienen y cómo se relacionan.',
@@ -837,7 +840,7 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
       q:'«¿Cuánto vendimos de café y pan dulce el fin de semana pasado?»',
       hint:'Mezcla de señales: parte del vocabulario coincide y parte no aparece tal cual en el diccionario.',
       answer:2,
-      also:'Embeddings + LLM se acerca —el LLM podría reconocer «pan dulce» entre las candidatas—, pero aquí no hay definiciones parecidas que desambiguar: el híbrido fusiona las dos señales más barato, más rápido y sin varianza.',
+      also:'BM25 + LLM se acerca en «café» y «fin de semana», pero la conexión «pan dulce» → «panadería» es semántica: si esa definición no entra en el top-k de BM25, el LLM no la puede elegir. El híbrido fusiona las dos señales más barato, más rápido y sin varianza.',
       why:'BM25 rescata «café» y «fin de semana», mientras embeddings conecta «pan dulce» con la categoría «panadería». Ninguna señal sola trae todo el mapa; el híbrido fusiona ambos rankings y se queda con lo mejor de cada uno.',
       context:'ventas + productos con ambas categorías (café y panadería) + el filtro de fechas del fin de semana pasado.',
       sql:'Suma el importe de ambas categorías filtrando sábado y domingo pasados, sin perder el pan dulce por no llamarse así en la base.'
