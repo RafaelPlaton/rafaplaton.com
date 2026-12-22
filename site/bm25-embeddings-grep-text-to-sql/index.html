@@ -39,7 +39,7 @@ body{margin:0;background:var(--bg);color:var(--ink);
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
 button{min-height:40px;font:inherit;cursor:pointer}
 a{color:var(--accent)}
-.wrap{max-width:980px;margin:0 auto;padding:20px 18px 72px}
+.wrap{max-width:1220px;margin:0 auto;padding:20px 12px 72px}
 .term{background:var(--panel);border:1.5px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
 .bar{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--panel2);border-bottom:1.5px solid var(--line);flex-wrap:wrap}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--accent2);flex:none}
@@ -53,7 +53,7 @@ a{color:var(--accent)}
 .prompt::before{content:"$ ";color:var(--accent2)}
 h1{font-size:clamp(1.7rem,5.4vw,3rem);line-height:1.18;margin:.5em 0 .45em;font-weight:800;letter-spacing:-.01em}
 h1 .hl{color:var(--accent)}
-.lede{font-size:clamp(1rem,2.6vw,1.12rem);max-width:44em}
+.lede{font-size:clamp(1rem,2.6vw,1.12rem);max-width:48em}
 .meta{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 6px}
 .chip{border:1.5px solid var(--line);background:var(--panel2);border-radius:999px;padding:4px 13px;font-size:.82rem}
 .chip b{color:var(--accent)}
@@ -64,7 +64,7 @@ nav.toc a:hover{border-color:var(--accent);color:var(--accent)}
 section{margin-top:clamp(44px,8vw,72px)}
 h2{font-size:clamp(1.3rem,4vw,1.85rem);line-height:1.3;margin:.35em 0 .6em;font-weight:800}
 h3{font-size:1.05rem;margin:0 0 .4em}
-p{max-width:46em}
+p{max-width:52em}
 .muted{color:var(--muted)}
 strong{font-weight:800}
 code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:0 .35em;font-size:.92em;overflow-wrap:anywhere}
@@ -92,14 +92,42 @@ pre .k{color:#a8d8ae;font-weight:600}
 .qbox{background:var(--code-bg);color:var(--code-ink);border-radius:16px;padding:18px 20px;margin:18px 0;font-size:1.02rem}
 .qbox .who{color:var(--code-dim);font-size:.82rem;display:block;margin-bottom:4px}
 /* methods */
-.methods{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}
-.method{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column}
+.methods{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:24px;align-items:start}
+.method{align-self:start;perspective:1400px;min-width:0}
+.flip{display:grid;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.4,.1,.2,1)}
+.method.flipped .flip{transform:rotateY(180deg)}
+.face{grid-area:1/1;min-width:0;background:var(--panel);border:1.5px solid var(--line);border-radius:18px;
+  padding:22px;display:flex;flex-direction:column;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{transform:rotateY(180deg)}
+.face .vs{margin-top:auto;flex:1;grid-auto-rows:1fr;align-content:stretch}
+.face .vs>div{display:flex;flex-direction:column;justify-content:center}
+.face.front .tokens,.face.front .loop{margin-top:auto;margin-bottom:14px;padding-top:6px}
+.face.back .deep{flex:1;display:flex;flex-direction:column;justify-content:space-between}
 .method.wide{grid-column:1/-1}
-.method .tag{align-self:flex-start;font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
-  color:var(--accent);border:1.5px solid var(--accent2);border-radius:999px;padding:2px 11px;margin-bottom:12px}
-.method h3{font-size:1.25rem}
+/* Encabezado con altura reservada: la etiqueta «Método N · …» ocupa el mismo
+   bloque en todas las tarjetas y en ambas caras, así el nombre del método
+   empieza siempre a la misma altura y no se mueve al voltear. */
+.method-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:nowrap}
+.method .tag{display:flex;align-items:center;min-height:46px;max-width:calc(100% - 148px);
+  font-size:.75rem;line-height:1.35;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--accent);border:1.5px solid var(--accent2);border-radius:999px;padding:4px 11px}
+.deep-btn{flex:none;margin-left:auto;background:var(--panel);color:var(--ink);border:1.5px solid var(--line);
+  border-radius:999px;padding:6px 14px;font-size:.85rem;font-weight:600;white-space:nowrap}
+.deep-btn:hover,.deep-btn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.method h3{font-size:1.25rem;line-height:1.3;margin:14px 0 .4em;min-height:1.3em}
 .method .def{font-size:.95rem}
-.vs{display:grid;gap:10px;margin-top:auto;padding-top:14px}
+.truco{border:1.5px dashed var(--accent2);background:var(--panel2);border-radius:16px;padding:18px 20px;margin-top:28px;font-size:.95rem;line-height:1.65}
+.truco p{margin:0;max-width:none}
+.truco-tag{font-weight:800;color:var(--accent)}
+.deep{margin-top:2px}
+.deep h4{font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin:14px 0 5px}
+.deep h4:first-child{margin-top:6px}
+.deep p,.deep li{font-size:.9rem;line-height:1.6}
+.deep p{margin:0}
+.deep ol,.deep ul{margin:0;padding-left:1.35em}
+.deep li{margin:.35em 0}
+.vs{display:grid;gap:10px;padding-top:14px}
 .vs div{border-radius:12px;padding:12px 14px;font-size:.88rem;line-height:1.55}
 .vs .win{background:var(--good-bg)}
 .vs .lose{background:var(--bad-bg)}
@@ -112,7 +140,16 @@ pre .k{color:#a8d8ae;font-weight:600}
 .loop{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 4px;font-size:.85rem}
 .loop span{border:1.5px solid var(--accent2);border-radius:999px;padding:4px 12px;background:var(--panel2)}
 .loop i{color:var(--accent);font-style:normal;font-weight:800}
-@media(max-width:760px){.methods{grid-template-columns:1fr}}
+@media(max-width:900px){
+  .methods{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  /* En celular la etiqueta va en su propia fila (altura reservada igual) y el
+     botón en la siguiente: el nombre sigue empezando a la misma altura. */
+  .method-head{flex-direction:column;align-items:stretch}
+  .method .tag{max-width:none;align-self:flex-start}
+  .deep-btn{align-self:flex-end}
+}
 /* quiz */
 .scorebar{position:sticky;top:12px;z-index:5;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
   background:var(--panel);border:1.5px solid var(--accent2);border-radius:16px;padding:12px 18px;box-shadow:var(--shadow)}
@@ -147,17 +184,6 @@ pre .k{color:#a8d8ae;font-weight:600}
 .final.show{display:block}
 .final .score{font-size:2.2rem;font-weight:800;color:var(--accent)}
 .final p{margin:.3em auto;max-width:34em}
-/* ejemplos extra */
-.examples{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}
-.example{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:22px}
-.example .tag{display:inline-block;font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
-  color:var(--accent);border:1.5px solid var(--accent2);border-radius:999px;padding:2px 11px;margin-bottom:12px}
-.example h3{font-size:1.08rem;line-height:1.45}
-.example p{font-size:.93rem}
-.example dl{margin:14px 0 0;display:grid;gap:10px}
-.example dt{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);font-weight:800}
-.example dd{margin:2px 0 0;font-size:.92rem}
-@media(max-width:760px){.examples{grid-template-columns:1fr}}
 /* table */
 table{width:100%;border-collapse:separate;border-spacing:0;margin-top:22px;font-size:.9rem;
   border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
@@ -212,16 +238,16 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
 
     <p class="prompt">cat clase-buscadores-text-to-sql.md</p>
     <h1>BM25, embeddings y grep: <span class="hl">¿quién encuentra la tabla correcta?</span></h1>
-    <p class="lede">En Text-to-SQL, el LLM escribe la consulta… pero antes alguien tiene que encontrarle las tablas, columnas y definiciones correctas. Esta mini-clase compara cinco formas de hacer esa búsqueda —y te pone a predecir cuál gana en cada caso.</p>
+    <p class="lede">En Text-to-SQL, el LLM escribe la consulta… pero antes alguien tiene que encontrarle las tablas, columnas y definiciones correctas. Esta mini-clase compara seis formas de hacer esa búsqueda —y te pone a predecir cuál gana en cada caso.</p>
     <div class="meta">
       <span class="chip"><b>serie</b> Aprendamos IA juntos</span>
-      <span class="chip"><b>lectura</b> ~10–12 min</span>
+      <span class="chip"><b>lectura</b> ~12 min + «a fondo»</span>
       <span class="chip"><b>ejemplo</b> cafetería sintética</span>
       <span class="chip"><b>nivel</b> sin código previo</span>
     </div>
     <nav class="toc" aria-label="Contenido de la clase">
       <a href="#problema">1 · El problema</a>
-      <a href="#metodos">2 · Los 5 métodos</a>
+      <a href="#metodos">2 · Los 6 métodos</a>
       <a href="#dinamica">3 · Dinámica</a>
       <a href="#comparativa">4 · Comparativa</a>
       <a href="#cascada">5 · La cascada</a>
@@ -259,19 +285,24 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
         <p class="big">La idea central de la clase:</p>
         <p>si la búsqueda trae la tabla equivocada, el SQL sale elegante… y mal. El LLM no puede corregir un mapa equivocado. Por eso la pregunta importante no es solo «¿qué modelo escribe el SQL?», sino <strong>«¿qué buscador le entrega el contexto?»</strong>.</p>
       </div>
-      <p>El corpus que se busca no es la base entera: son las <strong>descripciones</strong> de tablas y columnas, el diccionario de definiciones («venta neta = importe menos devoluciones»), ejemplos de preguntas frecuentes y valores clave como códigos de producto. Sobre ese corpus compiten cinco métodos.</p>
+      <p>El corpus que se busca no es la base entera: son las <strong>descripciones</strong> de tablas y columnas, el diccionario de definiciones («venta neta = importe menos devoluciones»), ejemplos de preguntas frecuentes y valores clave como códigos de producto. Sobre ese corpus compiten seis métodos.</p>
     </section>
 
     <!-- 2 -->
     <section id="metodos">
-      <p class="prompt">./02-los-cinco-metodos</p>
-      <h2>Cinco formas de encontrar la tabla correcta</h2>
-      <p>Cada método «entiende» la pregunta de una manera distinta. Ninguno gana siempre: cada uno tiene un caso donde brilla y otro donde se cae. Fíjate en <em>por qué</em>, porque en la dinámica vas a predecir.</p>
+      <p class="prompt">./02-los-seis-metodos</p>
+      <h2>Seis formas de encontrar la tabla correcta</h2>
+      <p>Cada método «entiende» la pregunta de una manera distinta. Ninguno gana siempre: cada uno tiene un caso donde brilla y otro donde se cae. Fíjate en <em>por qué</em>, porque en la dinámica vas a predecir. Y si quieres ir más lejos, cada tarjeta se voltea con su botón <strong>«Ver a fondo»</strong> para ver cómo funciona el método por dentro.</p>
 
       <div class="methods">
 
         <article class="method">
-          <span class="tag">Método 1 · palabras ponderadas</span>
+          <div class="flip">
+          <div class="face front">
+          <div class="method-head">
+            <span class="tag">Método 1 · palabras ponderadas</span>
+            <button class="deep-btn flip-btn" type="button" aria-expanded="false">Ver a fondo ↻</button>
+          </div>
           <h3>BM25</h3>
           <p class="def">El clásico de los buscadores. Compara la pregunta con cada definición <strong>palabra por palabra</strong>, pero no todas valen lo mismo: premia los <strong>términos raros e informativos</strong> («café», «Centro») sobre los comunes («de», «en»), <strong>satura</strong> las repeticiones —que una palabra aparezca 20 veces no la hace 20 veces más relevante— y <strong>ajusta por longitud</strong>, para que una definición larga no gane solo por tener más texto. El resultado es una lista <strong>ordenada por relevancia</strong>.</p>
           <div class="tokens" aria-hidden="true"><span>ventas</span><span class="hot">café ★</span><span class="cold">de</span><span class="hot">Centro ★</span><span class="hot">diciembre ★</span></div>
@@ -279,10 +310,42 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
             <div class="win"><b>✓ Gana cuando…</b>«Ventas de café en sucursal Centro durante diciembre»: la pregunta comparte vocabulario con las definiciones y hay varios términos que ponderar. BM25 ordena los candidatos mejor que nadie.</div>
             <div class="lose"><b>✗ Pierde cuando…</b>La pregunta es una paráfrasis sin tokens compartidos: «locales que desplazaron más café». Si las palabras no coinciden —o el plural no empata con el token— BM25 no tiene de dónde agarrarse.</div>
           </div>
+          </div>
+          <div class="face back" id="fondo-bm25" inert aria-hidden="true">
+            <div class="method-head">
+            <span class="tag">Método 1 · a fondo</span>
+            <button class="deep-btn flip-btn" type="button" aria-expanded="true">↩ Volver</button>
+            </div>
+            <h3>BM25</h3>
+            <div class="deep">
+            <h4>Qué es</h4>
+            <p>Un algoritmo de ranking léxico: no «entiende» la pregunta, la descompone en tokens y puntúa cada definición según los tokens que comparte con ella y cuánto vale cada uno.</p>
+            <h4>Cómo funciona</h4>
+            <ol>
+              <li><strong>Indexación:</strong> cada definición se tokeniza en un índice invertido: qué definiciones contienen cada palabra.</li>
+              <li><strong>Puntuación:</strong> suma el aporte de cada token compartido; vale más si es <em>raro</em> en el corpus (IDF), las repeticiones saturan y se corrige por longitud.</li>
+              <li><strong>Ranking:</strong> ordena por puntaje y el top-k va al LLM como contexto.</li>
+            </ol>
+            <h4>Mini ejemplo</h4>
+            <p>«Ventas de café en Centro durante diciembre»: <em>café</em>, <em>Centro</em> y <em>diciembre</em> son raros y pesan mucho; <em>de</em> y <em>en</em>, casi nada. Arriba quedan <code>ventas</code> y <code>sucursales</code>.</p>
+            <h4>Perfil</h4>
+            <ul>
+              <li><strong>Costo:</strong> muy bajo, sin llamadas a modelos.</li>
+              <li><strong>Latencia:</strong> milisegundos.</li>
+              <li><strong>Varianza:</strong> nula; misma pregunta, mismo ranking.</li>
+            </ul>
+            </div>
+          </div>
+          </div>
         </article>
 
         <article class="method">
-          <span class="tag">Método 2 · significado</span>
+          <div class="flip">
+          <div class="face front">
+          <div class="method-head">
+            <span class="tag">Método 2 · significado</span>
+            <button class="deep-btn flip-btn" type="button" aria-expanded="false">Ver a fondo ↻</button>
+          </div>
           <h3>Embeddings</h3>
           <p class="def">Cada texto se convierte en un <strong>vector</strong>: una lista de números que captura su significado. Textos que hablan de lo mismo quedan <strong>cerca</strong> en ese espacio, aunque no compartan ni una palabra. Buscar = encontrar los vectores vecinos al de la pregunta.</p>
           <div class="tokens" aria-hidden="true"><span>«locales»</span><span class="hot">≈ sucursales</span><span>«desplazaron»</span><span class="hot">≈ vendieron</span></div>
@@ -290,21 +353,129 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
             <div class="win"><b>✓ Gana cuando…</b>«¿Qué locales desplazaron más café?»: <em>local</em> ≈ sucursal y <em>desplazar</em> ≈ vender. También conecta «cuándo se vendió» con la columna <code>fecha_venta</code> sin compartir tokens.</div>
             <div class="lose"><b>✗ Pierde cuando…</b>Hay códigos exactos (<code>SKU_CAFE_250</code> no «significa» nada para el vector) y <strong>negaciones</strong>: «sin entregar» y «entregados» hablan del mismo tema, así que quedan semánticamente pegados… aunque significan lo contrario.</div>
           </div>
+          </div>
+          <div class="face back" id="fondo-embeddings" inert aria-hidden="true">
+            <div class="method-head">
+            <span class="tag">Método 2 · a fondo</span>
+            <button class="deep-btn flip-btn" type="button" aria-expanded="true">↩ Volver</button>
+            </div>
+            <h3>Embeddings</h3>
+            <div class="deep">
+            <h4>Qué es</h4>
+            <p>Un modelo que mapea textos a vectores de cientos o miles de dimensiones, de modo que la <em>cercanía geométrica</em> refleje cercanía de significado. No compara palabras: compara de qué habla cada texto.</p>
+            <h4>Cómo funciona</h4>
+            <ol>
+              <li><strong>Indexación:</strong> cada definición se vectoriza y se guarda en un índice vectorial.</li>
+              <li><strong>Pregunta:</strong> el mismo modelo la convierte en un vector.</li>
+              <li><strong>Vecinos:</strong> se toman las definiciones más cercanas (similitud coseno) y ese top-k va al LLM. Nadie revisa la elección: el ranking manda.</li>
+            </ol>
+            <h4>Mini ejemplo</h4>
+            <p>«¿Qué producto se mueve menos en las noches?» no comparte tokens con rotación ni con <code>hora_venta</code>, pero su vector queda cerca de ambas y el top-k trae <code>ventas</code>, <code>productos</code> y <code>hora_venta</code>.</p>
+            <h4>Perfil</h4>
+            <ul>
+              <li><strong>Costo:</strong> bajo por consulta; el índice se paga una vez.</li>
+              <li><strong>Latencia:</strong> decenas de milisegundos.</li>
+              <li><strong>Varianza:</strong> casi nula con el mismo modelo; cambiar de modelo mueve los rankings.</li>
+            </ul>
+            </div>
+          </div>
+          </div>
         </article>
 
         <article class="method">
-          <span class="tag">Método 3 · combinación</span>
+          <div class="flip">
+          <div class="face front">
+          <div class="method-head">
+            <span class="tag">Método 3 · fusión de rankings</span>
+            <button class="deep-btn flip-btn" type="button" aria-expanded="false">Ver a fondo ↻</button>
+          </div>
           <h3>Híbrido</h3>
-          <p class="def">Corre varias búsquedas en paralelo —BM25 para las palabras, embeddings para el significado y, si hace falta, grep para códigos— y <strong>fusiona los rankings</strong>, por ejemplo con <strong>RRF</strong> (Reciprocal Rank Fusion): cada método vota según la posición en que puso cada candidato. Es <strong>una sola búsqueda fija</strong>: se toma el top-k de contexto y se le entrega al LLM.</p>
+          <p class="def">El híbrido clásico corre varias búsquedas en paralelo —BM25 para las palabras, embeddings para el significado y, si hace falta, grep para códigos— y <strong>fusiona los rankings</strong>, por ejemplo con <strong>RRF</strong> (Reciprocal Rank Fusion): cada método vota según la posición en que puso cada candidato. Es <strong>una sola búsqueda fija</strong>: se toma el top-k de contexto y se le entrega al LLM, sin que el LLM elija entre candidatos.</p>
           <div class="tokens" aria-hidden="true"><span>BM25 → #1 ventas</span><span>embeddings → #1 ventas</span><span class="hot">RRF → ventas ✓</span></div>
           <div class="vs">
             <div class="win"><b>✓ Gana cuando…</b>La pregunta mezcla señales: algo de vocabulario compartido y algo de paráfrasis. Una señal rescata lo que la otra pierde, y sigue siendo barato y estable.</div>
             <div class="lose"><b>✗ Pierde cuando…</b>La primera búsqueda falla y nadie lo corrige: no hay segundo intento, ni reformulación, ni nadie que note una negación. Si el top-k viene mal, el LLM trabaja con el mapa equivocado.</div>
           </div>
+          </div>
+          <div class="face back" id="fondo-hibrido" inert aria-hidden="true">
+            <div class="method-head">
+            <span class="tag">Método 3 · a fondo</span>
+            <button class="deep-btn flip-btn" type="button" aria-expanded="true">↩ Volver</button>
+            </div>
+            <h3>Híbrido</h3>
+            <div class="deep">
+            <h4>Qué es</h4>
+            <p>Una combinación de señales con una regla matemática de fusión. BM25 y embeddings fallan en casos distintos: un candidato arriba en <em>ambos</em> rankings probablemente es el correcto, y el que solo una señal rescata no se pierde.</p>
+            <h4>Cómo funciona</h4>
+            <ol>
+              <li><strong>En paralelo:</strong> BM25, embeddings y, si hay códigos, grep. Cada uno devuelve su ranking.</li>
+              <li><strong>Fusión RRF:</strong> cada candidato suma <code>1 / (60 + posición)</code> por cada ranking donde aparece.</li>
+              <li><strong>Top-k fusionado:</strong> va directo al LLM que genera el SQL, sin que nadie elija entre candidatos.</li>
+            </ol>
+            <h4>Mini ejemplo</h4>
+            <p>«¿Cuánto vendimos de café y pan dulce el fin de semana pasado?»: BM25 rescata «café» y «fin de semana»; embeddings conecta «pan dulce» con «panadería». La fusión deja arriba <code>ventas</code> y <code>productos</code>.</p>
+            <h4>Perfil</h4>
+            <ul>
+              <li><strong>Costo:</strong> bajo; suma de búsquedas baratas, sin LLM extra.</li>
+              <li><strong>Latencia:</strong> decenas de milisegundos.</li>
+              <li><strong>Varianza:</strong> casi nula; la fusión es una fórmula.</li>
+            </ul>
+            </div>
+          </div>
+          </div>
         </article>
 
         <article class="method">
-          <span class="tag">Método 4 · texto exacto</span>
+          <div class="flip">
+          <div class="face front">
+          <div class="method-head">
+            <span class="tag">Método 4 · recuperar y elegir</span>
+            <button class="deep-btn flip-btn" type="button" aria-expanded="false">Ver a fondo ↻</button>
+          </div>
+          <h3>Embeddings + LLM</h3>
+          <p class="def">El otro híbrido: embeddings recupera un <strong>top-k amplio</strong> de definiciones y tablas candidatas, y el <strong>LLM lee esas definiciones</strong>, las reordena y <strong>elige el schema linking correcto</strong> antes de generar el SQL. A diferencia del híbrido clásico, aquí no se fusionan rankings: hay un modelo <em>leyendo y decidiendo</em> entre candidatos. Y a diferencia de grep con agente, no hay loop de herramientas: es <strong>una recuperación + una elección</strong>.</p>
+          <div class="tokens" aria-hidden="true"><span>embeddings → top-15</span><span class="hot">LLM lee y elige ✓</span><span>→ SQL</span></div>
+          <div class="vs">
+            <div class="win"><b>✓ Gana cuando…</b>Hay paráfrasis <em>y</em> desambiguación entre definiciones parecidas: venta bruta vs. neta, pedidos entregados vs. pendientes. Embeddings trae a las candidatas; el LLM nota la negación o el matiz y elige bien.</div>
+            <div class="lose"><b>✗ Pierde cuando…</b>El candidato correcto no entró en el top-k de embeddings: el LLM no puede elegir lo que no ve. Además paga una llamada extra y algo de varianza por preguntas que el híbrido clásico resolvía solo.</div>
+          </div>
+          </div>
+          <div class="face back" id="fondo-embeddings-llm" inert aria-hidden="true">
+            <div class="method-head">
+            <span class="tag">Método 4 · a fondo</span>
+            <button class="deep-btn flip-btn" type="button" aria-expanded="true">↩ Volver</button>
+            </div>
+            <h3>Embeddings + LLM</h3>
+            <div class="deep">
+            <h4>Qué es</h4>
+            <p>Dos etapas: <em>recuperar con holgura</em> y <em>elegir con criterio</em>. Embeddings trae todo lo parecido sin exigirle precisión, y el LLM lee las definiciones completas para quedarse con las que de verdad corresponden.</p>
+            <h4>Cómo funciona</h4>
+            <ol>
+              <li><strong>Recuperación amplia:</strong> embeddings trae un top-k generoso (10–20), aceptando ruido para no perder al correcto.</li>
+              <li><strong>Elección:</strong> el LLM devuelve salida estructurada: tablas elegidas, evidencia y confianza; si no puede decidir, se abstiene o pregunta.</li>
+              <li><strong>SQL:</strong> se genera solo con las piezas elegidas.</li>
+            </ol>
+            <h4>Mini ejemplo</h4>
+            <p>«¿Cuánto vendimos de verdad, ya sin devoluciones?» Embeddings trae <em>venta bruta</em> y <em>venta neta</em>, pegadas como vectores. El LLM lee ambas, nota el «ya sin» y elige la neta.</p>
+            <h4>Perfil</h4>
+            <ul>
+              <li><strong>Costo:</strong> medio; una llamada extra al LLM por pregunta.</li>
+              <li><strong>Latencia:</strong> la de esa llamada: ni milisegundos ni un loop completo.</li>
+              <li><strong>Varianza:</strong> media-baja con salida estructurada y temperatura baja.</li>
+            </ul>
+            <p style="margin-top:10px">En pruebas reales puede resultar mejor que el híbrido clásico al desambiguar, pero su techo es el top-k: no elige lo que embeddings no trajo. Hipótesis a medir, no promesa.</p>
+            </div>
+          </div>
+          </div>
+        </article>
+
+        <article class="method">
+          <div class="flip">
+          <div class="face front">
+          <div class="method-head">
+            <span class="tag">Método 5 · texto exacto</span>
+            <button class="deep-btn flip-btn" type="button" aria-expanded="false">Ver a fondo ↻</button>
+          </div>
           <h3>Grep solo</h3>
           <p class="def">El viejo confiable de la terminal: busca <strong>texto exacto o patrones (regex)</strong> en las definiciones. Es rapidísimo y <strong>determinista</strong> —misma entrada, misma salida, siempre—. Pero no interpreta, <strong>no ordena por relevancia</strong> y no genera SQL: solo encuentra líneas. Por eso se le compara en la <strong>etapa de recuperación</strong>, no de punta a punta contra un sistema completo.</p>
           <div class="tokens" aria-hidden="true"><span class="hot">grep "SKU_CAFE_250"</span><span class="hot">grep "sucursal_id"</span></div>
@@ -312,10 +483,42 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
             <div class="win"><b>✓ Gana cuando…</b>Buscas un código o un nombre de columna tal cual: <code>SKU_CAFE_250</code>, <code>sucursal_id</code>. Exacto, instantáneo, sin varianza.</div>
             <div class="lose"><b>✗ Pierde cuando…</b>Hay sinónimos («locales» no aparece si la tabla dice <code>sucursales</code>) o typos («sucurzal»). Y aunque encuentre 40 líneas, no sabe cuál importa más.</div>
           </div>
+          </div>
+          <div class="face back" id="fondo-grep" inert aria-hidden="true">
+            <div class="method-head">
+            <span class="tag">Método 5 · a fondo</span>
+            <button class="deep-btn flip-btn" type="button" aria-expanded="true">↩ Volver</button>
+            </div>
+            <h3>Grep solo</h3>
+            <div class="deep">
+            <h4>Qué es</h4>
+            <p>Búsqueda de patrones sobre texto plano: el grep de la terminal aplicado al corpus de definiciones. No hay índice semántico ni modelo: hay un patrón y líneas que coinciden o no.</p>
+            <h4>Cómo funciona</h4>
+            <ol>
+              <li><strong>Patrón:</strong> texto literal (<code>sucursal_id</code>) o expresión regular (códigos <code>SKU_*</code>).</li>
+              <li><strong>Escaneo:</strong> recorre las definiciones y devuelve cada línea que coincide, tal cual.</li>
+              <li><strong>Sin ranking:</strong> llegan en orden de archivo, no de relevancia; alguien más decide qué hacer con ellas.</li>
+            </ol>
+            <h4>Mini ejemplo</h4>
+            <p>«¿En qué tabla está la columna <code>sucursal_id</code>?» Un grep sobre el esquema devuelve al instante las tablas que la contienen y cómo se relacionan: justo lo necesario para armar el join.</p>
+            <h4>Perfil</h4>
+            <ul>
+              <li><strong>Costo:</strong> casi cero.</li>
+              <li><strong>Latencia:</strong> milisegundos, incluso escaneando todo.</li>
+              <li><strong>Varianza:</strong> nula, determinista por construcción.</li>
+            </ul>
+            </div>
+          </div>
+          </div>
         </article>
 
-        <article class="method wide">
-          <span class="tag">Método 5 · investigar antes de escribir</span>
+        <article class="method">
+          <div class="flip">
+          <div class="face front">
+          <div class="method-head">
+            <span class="tag">Método 6 · investigar primero</span>
+            <button class="deep-btn flip-btn" type="button" aria-expanded="false">Ver a fondo ↻</button>
+          </div>
           <h3>Grep con agente</h3>
           <p class="def">Aquí grep deja de ser el buscador y se vuelve una <strong>herramienta en manos de un agente</strong>, parecido a como un agente de código explora un repositorio antes de tocar nada. El agente <strong>decide qué buscar</strong>, reformula con sinónimos («locales» → busca <code>sucursal</code>), hace <strong>varias pasadas</strong>, lee las definiciones que encuentra, descarta candidatos, detecta negaciones y <em>recién entonces</em> genera el SQL. No es una búsqueda: es un <strong>loop de investigación</strong>.</p>
           <div class="loop" aria-hidden="true">
@@ -326,6 +529,34 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
             <div class="lose"><b>✗ Pierde cuando…</b>La pregunta era fácil: pagaste varias llamadas al LLM y varios segundos por algo que BM25 resolvía en milisegundos. Y el camino de búsqueda puede variar entre corridas.</div>
           </div>
           <p class="muted" style="font-size:.92rem;margin:16px 0 0"><strong>Contraste breve — el agente solo:</strong> un LLM con todo el esquema en contexto, sin herramientas. Es flexible, pero caro en tokens, lento y con más varianza: puede inventar una tabla o un valor como <code>estado = 'cancelado'</code> cuando el real es <code>'CANCELADO'</code>. Darle grep es darle ojos para verificar antes de afirmar.</p>
+          </div>
+          <div class="face back" id="fondo-grep-agente" inert aria-hidden="true">
+            <div class="method-head">
+            <span class="tag">Método 6 · a fondo</span>
+            <button class="deep-btn flip-btn" type="button" aria-expanded="true">↩ Volver</button>
+            </div>
+            <h3>Grep con agente</h3>
+            <div class="deep">
+            <h4>Qué es</h4>
+            <p>Un LLM en un loop con herramientas que explora el corpus con grep antes de comprometerse con un SQL. A diferencia de embeddings + LLM, aquí puede <em>salir a buscar</em> lo que falta, reformulando las veces que haga falta.</p>
+            <h4>Cómo funciona</h4>
+            <ol>
+              <li><strong>Plan:</strong> lee la pregunta y decide qué términos buscar primero.</li>
+              <li><strong>Loop:</strong> grep, lee lo que vuelve y decide: reformular con un sinónimo, verificar un valor, descartar un candidato.</li>
+              <li><strong>Parada:</strong> máximo de iteraciones y corpus permitido; sin evidencia suficiente, se abstiene o pregunta.</li>
+              <li><strong>SQL:</strong> recién con la evidencia citada, y pasando por el validador.</li>
+            </ol>
+            <h4>Mini ejemplo</h4>
+            <p>«Pedidos sin entregar»: busca «entregar», encuentra <em>entregados</em> y <em>pendientes de entrega</em>, nota el «sin» y verifica <code>estado = 'PENDIENTE'</code>. El filtro sale correcto, no su contrario.</p>
+            <h4>Perfil</h4>
+            <ul>
+              <li><strong>Costo:</strong> alto; cada vuelta del loop es una llamada al LLM.</li>
+              <li><strong>Latencia:</strong> segundos, según las pasadas que necesite.</li>
+              <li><strong>Varianza:</strong> media; se ancla a evidencia exacta, pero el camino puede cambiar entre corridas.</li>
+            </ul>
+            </div>
+          </div>
+          </div>
         </article>
       </div>
     </section>
@@ -348,36 +579,6 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
       <div class="final callout" id="finalBox">
         <div class="score" id="finalScore"></div>
         <p id="finalMsg"></p>
-      </div>
-    </section>
-
-    <!-- 3b · ejemplos extra -->
-    <section id="ejemplos-extra">
-      <p class="prompt">./03b-2-ejemplos-mas</p>
-      <h2>2 ejemplos más</h2>
-      <p>Dos casos más de la misma cafetería, ya resueltos: qué método performea mejor en cada uno y por qué.</p>
-
-      <div class="examples">
-        <article class="example">
-          <span class="tag">Gana · Híbrido</span>
-          <h3>«¿Cuánto vendimos de pan dulce los fines de semana?»</h3>
-          <p>BM25 rescata «vendimos» y «fines de semana», mientras embeddings conecta «pan dulce» con la categoría «panadería»: ninguna señal sola trae todo el mapa.</p>
-          <dl>
-            <div><dt>Contexto recuperado</dt><dd><code>ventas</code> + <code>productos</code> con <code>categoria = 'panadería'</code>.</dd></div>
-            <div><dt>Consecuencia para el SQL</dt><dd>Suma el importe filtrando sábado y domingo sobre la categoría correcta, no sobre un producto suelto.</dd></div>
-          </dl>
-        </article>
-
-        <article class="example">
-          <span class="tag">Gana · Grep con agente</span>
-          <h3>«Clientes que no han vuelto en 90 días»</h3>
-          <p>La negación y la ausencia de compras exigen investigar la definición de <em>cliente inactivo</em> y verificarla. Embeddings solo podría traer «clientes frecuentes»: justo lo contrario.</p>
-          <dl>
-            <div><dt>Contexto recuperado</dt><dd><code>clientes</code> + <code>ventas</code>, con la definición de inactividad verificada en el diccionario.</dd></div>
-            <div><dt>Consecuencia para el SQL</dt><dd>Usa <code>NOT EXISTS</code> —o la última compra anterior a 90 días— en vez de contar compras recientes.</dd></div>
-          </dl>
-        </article>
-
       </div>
     </section>
 
@@ -419,6 +620,13 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
             <td data-l="Varianza"><span class="lvl hi">casi nula</span></td>
           </tr>
           <tr>
+            <td data-l="">Embeddings + LLM</td>
+            <td data-l="Costo"><span class="lvl mid">medio</span> (una llamada extra al LLM)</td>
+            <td data-l="Accuracy"><span class="lvl hi">alta en paráfrasis y desambiguación</span>, si el candidato entró en el top-k</td>
+            <td data-l="Latencia"><span class="lvl mid">una llamada al LLM</span></td>
+            <td data-l="Varianza"><span class="lvl mid">media-baja</span> con salida estructurada</td>
+          </tr>
+          <tr>
             <td data-l="">Grep con agente</td>
             <td data-l="Costo"><span class="lvl lo">alto</span> (varias llamadas al LLM)</td>
             <td data-l="Accuracy"><span class="lvl hi">probablemente la mayor</span>, sobre todo en ambiguas y negaciones</td>
@@ -437,7 +645,7 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
       <p class="muted" style="font-size:.88rem">* Accuracy de recuperación: traer las tablas y definiciones correctas (y, al final, que el SQL responda bien). Comparación cualitativa, previa a medición.</p>
 
       <div class="callout">
-        <p>La lectura correcta: el agente con grep probablemente <strong>gana en accuracy</strong> y <strong>baja la varianza frente al agente solo</strong>, porque se ancla a evidencia exacta y usa menos contexto. Pero contra BM25 o el híbrido fijo, <strong>pierde en costo y latencia</strong> —son varias llamadas al LLM— y su varianza es mayor que la de una recuperación determinista, porque el camino de búsqueda puede cambiar entre corridas.</p>
+        <p>La lectura correcta: el agente con grep probablemente <strong>gana en accuracy</strong> y <strong>baja la varianza frente al agente solo</strong>, porque se ancla a evidencia exacta y usa menos contexto. Pero contra BM25 o el híbrido fijo, <strong>pierde en costo y latencia</strong> —son varias llamadas al LLM— y su varianza es mayor que la de una recuperación determinista, porque el camino de búsqueda puede cambiar entre corridas. En el medio queda <strong>embeddings + LLM</strong>: en pruebas reales puede resultar mejor que el híbrido clásico al desambiguar definiciones parecidas, pagando una sola llamada extra y algo de varianza; su techo es el top-k, porque el LLM no puede elegir un candidato que embeddings no trajo.</p>
       </div>
     </section>
 
@@ -449,17 +657,19 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
 
       <div class="cascade">
         <div class="cnode"><h3>1 · Pipeline híbrido (la vía rápida)</h3><p>Toda pregunta entra primero por la búsqueda híbrida: BM25 + embeddings (+ grep para códigos), fusión RRF y top-k de contexto. Barato, rápido y estable. La mayoría de las preguntas se resuelven aquí.</p></div>
-        <div class="carrow">↓ ¿confianza alta y un ganador claro? → SQL directo &nbsp;·&nbsp; ¿confianza baja o ambigüedad? ↓</div>
-        <div class="cnode"><h3>2 · Grep con agente (la vía de investigación)</h3><p>Solo los casos difíciles pagan el loop del agente: reformular, explorar definiciones, verificar valores, detectar negaciones. El promedio de costo y latencia se mantiene bajo, y la accuracy sube justo donde dolía.</p></div>
+        <div class="carrow">↓ ¿confianza alta y un ganador claro? → SQL directo &nbsp;·&nbsp; ¿definiciones parecidas compitiendo? ↓</div>
+        <div class="cnode"><h3>2 · Embeddings + LLM (la vía intermedia)</h3><p>Cuando el top-k trae candidatas que se parecen demasiado —venta bruta vs. neta, entregados vs. pendientes— el LLM lee las definiciones y elige el schema linking. Una sola llamada extra, sin loop de herramientas.</p></div>
+        <div class="carrow">↓ ¿ni así hay evidencia, o hay que salir a buscarla? ↓</div>
+        <div class="cnode"><h3>3 · Grep con agente (la vía de investigación)</h3><p>Solo los casos difíciles pagan el loop del agente: reformular, explorar definiciones, verificar valores, detectar negaciones. El promedio de costo y latencia se mantiene bajo, y la accuracy sube justo donde dolía.</p></div>
         <div class="carrow">↓ ¿ni así hay evidencia suficiente? ↓</div>
-        <div class="cnode"><h3>3 · Abstenerse o preguntar</h3><p>Si dos definiciones compiten demasiado cerca —«ventas»: ¿brutas o netas?— lo correcto no es adivinar: es preguntar o decir «no encontré un buen match». Una abstención honesta vale más que un SQL elegante y equivocado.</p></div>
+        <div class="cnode"><h3>4 · Abstenerse o preguntar</h3><p>Si dos definiciones compiten demasiado cerca —«ventas»: ¿brutas o netas?— lo correcto no es adivinar: es preguntar o decir «no encontré un buen match». Una abstención honesta vale más que un SQL elegante y equivocado.</p></div>
       </div>
 
       <p>Y el agente trabaja con límites claros, no a rienda suelta:</p>
       <ul class="checks">
         <li><strong>Máximo de iteraciones</strong> del loop (p. ej. 5 búsquedas): si no encontró evidencia, se abstiene.</li>
         <li><strong>Corpus permitido:</strong> solo puede grepear las definiciones y tablas autorizadas, nada más.</li>
-        <li><strong>Salida estructurada:</strong> tablas elegidas, evidencia citada y nivel de confianza, no texto libre.</li>
+        <li><strong>Salida estructurada:</strong> tablas elegidas, evidencia citada y nivel de confianza, no texto libre. Lo mismo aplica a la elección de embeddings + LLM: estructura y temperatura baja para domar la varianza.</li>
         <li><strong>Umbral mínimo</strong> de similitud/confianza para aceptar un match; debajo de eso, preguntar.</li>
       </ul>
     </section>
@@ -487,7 +697,7 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
           <h3>El experimento</h3>
           <ul>
             <li>Un mismo <strong>banco de preguntas</strong> con su respuesta correcta conocida (incluidas paráfrasis, códigos, negaciones y ambiguas).</li>
-            <li>Cada configuración —BM25, embeddings, híbrido, grep solo, grep con agente, agente solo— corre el banco completo.</li>
+            <li>Cada configuración —BM25, embeddings, híbrido, embeddings + LLM, grep solo, grep con agente, agente solo— corre el banco completo.</li>
             <li>Las que tienen varianza se <strong>repiten varias veces</strong>: una sola corrida no dice nada.</li>
           </ul>
         </div>
@@ -501,11 +711,15 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
           </ul>
         </div>
       </div>
-      <p style="margin-top:20px">Con esos números, la cascada deja de ser una intuición: sabrás qué porcentaje de preguntas resuelve el híbrido, cuánto cuesta escalar al agente y si la ganancia de accuracy paga ese costo.</p>
+      <p style="margin-top:20px">Con esos números, la cascada deja de ser una intuición: sabrás qué porcentaje de preguntas resuelve el híbrido, cuánto cuesta escalar a embeddings + LLM o al agente con grep, y si la ganancia de accuracy paga ese costo.</p>
+
+      <div class="truco">
+        <p><span class="truco-tag">Truco activado:</span> antes de buscar, traduce las palabras del usuario al vocabulario de tus definiciones con un <strong>diccionario de sinónimos</strong> —<code>locales → sucursal</code>, <code>desplazar → vender</code>, <code>vigente → activo</code>—. ¿Dónde rinde más? En <strong>BM25</strong>: ataca justo su debilidad (que las palabras no coincidan) y sigue siendo barato y determinista. La letra chica: el diccionario hay que construirlo y mantenerlo, y no cubre el sinónimo que nadie previó.</p>
+      </div>
 
       <div class="takeaway">
         <p class="prompt">echo $FRASE_PARA_LLEVAR</p>
-        <p><b>Grep</b> encuentra lo exacto, <b>BM25</b> ordena por palabras, <b>embeddings</b> acercan significados, el <b>híbrido</b> combina señales y el <b>agente con grep</b> investiga antes de escribir SQL. <span class="cursor"></span></p>
+        <p><b>Grep</b> encuentra lo exacto, <b>BM25</b> ordena por palabras, <b>embeddings</b> acercan significados, el <b>híbrido</b> combina señales, <b>embeddings + LLM</b> elige entre candidatas y el <b>agente con grep</b> investiga antes de escribir SQL. <span class="cursor"></span></p>
       </div>
     </section>
 
@@ -533,13 +747,32 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
   });
   paint();
 
+  // ---- tarjetas que se voltean: frente <-> a fondo ----
+  Array.prototype.forEach.call(document.querySelectorAll('.method'),function(card){
+    var front=card.querySelector('.face.front');
+    var back=card.querySelector('.face.back');
+    var btnFront=front.querySelector('.flip-btn');
+    var btnBack=back.querySelector('.flip-btn');
+    function setFlipped(flipped,focus){
+      card.classList.toggle('flipped',flipped);
+      btnFront.setAttribute('aria-expanded',flipped?'true':'false');
+      btnBack.setAttribute('aria-expanded',flipped?'true':'false');
+      front.inert=flipped; back.inert=!flipped;
+      front.setAttribute('aria-hidden',flipped?'true':'false');
+      back.setAttribute('aria-hidden',flipped?'false':'true');
+      if(focus) (flipped?btnBack:btnFront).focus({preventScroll:true});
+    }
+    btnFront.addEventListener('click',function(){ setFlipped(true,true); });
+    btnBack.addEventListener('click',function(){ setFlipped(false,true); });
+  });
+
   // ---- dinámica ----
-  var OPTIONS=['BM25','Embeddings','Híbrido','Grep solo','Grep con agente'];
+  var OPTIONS=['BM25','Embeddings','Híbrido','Embeddings + LLM','Grep solo','Grep con agente'];
   var QUESTIONS=[
     {
       q:'«¿Qué significa SKU_CAFE_250?»',
       hint:'La definición vive en el diccionario de productos. ¿Quién la recupera mejor?',
-      answer:3,
+      answer:4,
       also:'BM25 también lo encuentra: el código es un token rarísimo y eso pesa mucho. Pero grep lo resuelve exacto, sin índice ni vectores.',
       why:'Un código como SKU_CAFE_250 no tiene «significado» que un vector pueda acercar, ni sinónimos que interpretar. Es texto exacto: el terreno de grep. Embeddings, en cambio, puede traer productos «parecidos» que no son este.',
       context:'La línea exacta del diccionario: «SKU_CAFE_250 — café en grano, bolsa de 250 g, categoría café».',
@@ -549,7 +782,7 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
       q:'«¿Qué locales desplazaron más café?»',
       hint:'Ojo con las palabras: la base habla de sucursales y ventas, no de locales ni de desplazar.',
       answer:1,
-      also:null,
+      also:'Embeddings + LLM también llegaría, pero pagando una llamada extra para elegir entre candidatas que aquí no compiten: cuando el vecino semántico es claro, embeddings solo basta.',
       why:'Es una paráfrasis pura: «local» ≈ sucursal y «desplazar» ≈ vender, sin compartir tokens con las definiciones. BM25 y grep buscan palabras que no están; embeddings acerca el significado aunque cambien las palabras.',
       context:'Las tablas ventas, sucursales y productos, recuperadas por cercanía semántica.',
       sql:'El LLM recibe el mapa correcto y agrupa la venta neta, SUM(importe - devoluciones), por sucursal. Con BM25, el top-k vendría vacío o con tablas irrelevantes: SQL elegante, respuesta inventada.'
@@ -566,9 +799,9 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
     {
       q:'«Pedidos sin entregar»',
       hint:'En el diccionario existen dos definiciones: «pedidos entregados» y «pedidos pendientes de entrega».',
-      answer:4,
+      answer:5,
       trap:true,
-      also:'Un híbrido con validación explícita de negación también puede resolverlo. Lo que no puede es embeddings solo.',
+      also:'Embeddings + LLM se acerca mucho: si ambas definiciones entran en el top-k, el LLM lee «sin entregar» y nota la negación. Pero depende de que el candidato correcto venga en ese top-k; grep con agente gana porque investiga la evidencia exacta —busca, lee y verifica el valor real de estado— en vez de elegir solo entre lo que embeddings le trajo. Un híbrido con validación explícita de negación también puede resolverlo. Lo que no puede es embeddings solo.',
       why:'La intuición dice embeddings… y ahí está la trampa: «sin entregar» y «entregados» hablan del mismo tema, así que sus vectores quedan pegados, aunque significan lo contrario. La negación necesita que alguien la note: el agente lee ambas definiciones, detecta el «sin» y elige «pendientes de entrega» —o pregunta si duda—.',
       context:'Ambas definiciones candidatas, con la evidencia de que «pendientes de entrega» corresponde a estado = \'PENDIENTE\'.',
       sql:'WHERE estado = \'PENDIENTE\', no \'ENTREGADO\'. Con embeddings solo, el SQL respondería exactamente lo contrario de lo preguntado… con total confianza. Cuesta más y tarda más que el híbrido: es el precio de acertar en el caso tramposo.'
@@ -594,7 +827,7 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
     {
       q:'«¿En qué tabla está la columna sucursal_id?»',
       hint:'No hay nada que interpretar: es un identificador exacto del esquema.',
-      answer:3,
+      answer:4,
       also:'BM25 también podría encontrarlo, porque el token es rarísimo. Pero grep lo resuelve exacto, sin índice ni vectores.',
       why:'Es un identificador exacto: sucursal_id no tiene sinónimos ni «significado» que acercar. Grep encuentra al instante en qué definiciones del esquema aparece la columna, sin interpretar nada.',
       context:'La definición/esquema donde aparece sucursal_id: las tablas que la contienen y cómo se relacionan.',
@@ -604,7 +837,7 @@ footer{margin-top:48px;border-top:1.5px dashed var(--line);padding-top:18px;font
       q:'«¿Cuánto vendimos de café y pan dulce el fin de semana pasado?»',
       hint:'Mezcla de señales: parte del vocabulario coincide y parte no aparece tal cual en el diccionario.',
       answer:2,
-      also:null,
+      also:'Embeddings + LLM se acerca —el LLM podría reconocer «pan dulce» entre las candidatas—, pero aquí no hay definiciones parecidas que desambiguar: el híbrido fusiona las dos señales más barato, más rápido y sin varianza.',
       why:'BM25 rescata «café» y «fin de semana», mientras embeddings conecta «pan dulce» con la categoría «panadería». Ninguna señal sola trae todo el mapa; el híbrido fusiona ambos rankings y se queda con lo mejor de cada uno.',
       context:'ventas + productos con ambas categorías (café y panadería) + el filtro de fechas del fin de semana pasado.',
       sql:'Suma el importe de ambas categorías filtrando sábado y domingo pasados, sin perder el pan dulce por no llamarse así en la base.'
